@@ -61,38 +61,41 @@ end $$;
 -- ============================================================
 do $$
 declare
-  fk record;
+  fk  text[];
   fks text[][] := array[
     -- child table,             column,               parent table
-    ['blue_table_rakeback',    'player_id',           'players'],
-    ['blue_table_tournaments', 'player_id',           'players'],
-    ['blue_table_bonuses',     'player_id',           'players'],
-    ['withdrawals',            'player_id',           'players'],
-    ['coffer_debt_log',        'player_id',           'players'],
-    ['player_debt_log',        'player_id',           'players'],
-    ['blue_table_referrals',   'referring_player_id', 'players'],
-    ['blue_table_referrals',   'referred_player_id',  'players'],
-    ['event_expense_items',    'event_id',            'event_expense_events'],
-    ['event_expense_interest', 'event_id',            'event_expense_events']
+    array['blue_table_rakeback',    'player_id',           'players'],
+    array['blue_table_tournaments', 'player_id',           'players'],
+    array['blue_table_bonuses',     'player_id',           'players'],
+    array['withdrawals',            'player_id',           'players'],
+    array['coffer_debt_log',        'player_id',           'players'],
+    array['player_debt_log',        'player_id',           'players'],
+    array['blue_table_referrals',   'referring_player_id', 'players'],
+    array['blue_table_referrals',   'referred_player_id',  'players'],
+    array['event_expense_items',    'event_id',            'event_expense_events'],
+    array['event_expense_interest', 'event_id',            'event_expense_events']
   ];
 begin
-  for fk in select a[1] as child, a[2] as col, a[3] as parent
-            from unnest(fks) as a
-  loop
+  foreach fk slice 1 in array fks loop
     if exists (
       select 1 from information_schema.columns
       where table_schema = 'public'
-        and table_name = 'st_' || fk.child
-        and column_name = fk.col
+        and table_name = 'st_' || fk[1]
+        and column_name = fk[2]
+    ) and exists (
+      select 1 from information_schema.columns
+      where table_schema = 'public'
+        and table_name = 'st_' || fk[3]
+        and column_name = 'id'
     ) then
       execute format(
         'alter table public.st_%I drop constraint if exists %I',
-        fk.child, 'st_' || fk.child || '_' || fk.col || '_fkey');
+        fk[1], 'st_' || fk[1] || '_' || fk[2] || '_fkey');
       execute format(
         'alter table public.st_%I add constraint %I foreign key (%I) references public.st_%I(id)',
-        fk.child, 'st_' || fk.child || '_' || fk.col || '_fkey', fk.col, fk.parent);
+        fk[1], 'st_' || fk[1] || '_' || fk[2] || '_fkey', fk[2], fk[3]);
     else
-      raise notice 'skipped FK %.%: column not found in st_%', fk.child, fk.col, fk.child;
+      raise notice 'skipped FK %.%: column not found in st_%', fk[1], fk[2], fk[1];
     end if;
   end loop;
 end $$;
