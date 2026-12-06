@@ -17,10 +17,10 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-<link rel="stylesheet" href="style.css?v=20261114b">
+<link rel="stylesheet" href="style.css?v=20261206-shulchan">
 <link rel="stylesheet" href="management.css?v=20261202-calm-expenses">
 <link rel="stylesheet" href="event-expenses.css?v=20261123c">
-<link rel="stylesheet" href="landing.css?v=20261001a">
+<link rel="stylesheet" href="landing.css?v=20261206-shulchan">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
 /* ===== נזיל נוסף + פודיום התקזזות (עיצוב זהה לקיים) ===== */
@@ -83,22 +83,26 @@ button.settlement-team-card { appearance:none; -webkit-appearance:none; font-fam
 <!-- ===================== LANDING SCREEN ===================== -->
 <div id="landing-screen" class="app-grid-screen landing-screen">
   <div class="landing-logo">
-    <img src="logo1.png" alt="לוגו" class="landing-logo-img">
-    <div class="landing-title">הסניף הדיגיטלי</div>
+    <div class="landing-title">האיחוד</div>
   </div>
   <div class="app-grid landing-grid">
+    <button type="button" class="app-icon" onclick="switchTab('management')">
+      <span class="app-icon-img app-icon-img--bare"><img class="landing-leads-img" src="icons/home/snif.png" alt="" draggable="false"></span>
+      <span class="app-icon-label">הסניף הדיגיטלי</span>
+      <span class="app-icon-sub">קופה וחובות</span>
+    </button>
+    <button type="button" class="app-icon" onclick="openShulchan()">
+      <span class="app-icon-img app-icon-img--bare"><img class="landing-leads-img" src="icons/home/shulchan.png" alt="" draggable="false"></span>
+      <span class="app-icon-label">השולחן החברי</span>
+      <span class="app-icon-sub">קופה וחובות</span>
+    </button>
     <button type="button" class="app-icon" onclick="showContactsSection()">
       <span class="app-icon-img" aria-hidden="true">📋</span>
       <span class="app-icon-label">אנשי קשר</span>
       <span class="app-icon-sub">וואטסאפ וסטטוסים</span>
     </button>
-    <button type="button" class="app-icon" onclick="switchTab('management')">
-      <span class="app-icon-img" aria-hidden="true">⚙️</span>
-      <span class="app-icon-label">דף ניהול</span>
-      <span class="app-icon-sub">קופה וחובות</span>
-    </button>
     <a class="app-icon app-icon--leads" id="landing-leads-card" href="https://maor-registration.pages.dev/admin" target="_blank" rel="noopener">
-      <span class="app-icon-img app-icon-img--bare"><img class="landing-leads-img" src="icons/home/leads.png" alt="" draggable="false"></span>
+      <span class="app-icon-img" aria-hidden="true">🧲</span>
       <span class="app-icon-label">לידים</span>
       <span class="app-icon-sub">השולחן החברי</span>
     </a>
@@ -117,6 +121,11 @@ button.settlement-team-card { appearance:none; -webkit-appearance:none; font-fam
     <span class="contacts-topbar-title">📋 אנשי קשר</span>
   </div>
   <iframe src="about:blank" id="contacts-frame" title="אנשי קשר"></iframe>
+</div>
+
+<!-- ===================== SHULCHAN (DUPLICATE MANAGEMENT) SECTION ===================== -->
+<div id="shulchan-section" style="display:none">
+  <iframe src="about:blank" id="shulchan-frame" title="השולחן החברי"></iframe>
 </div>
 
 <!-- ===================== MANAGEMENT SECTION ===================== -->
@@ -142,9 +151,13 @@ button.settlement-team-card { appearance:none; -webkit-appearance:none; font-fam
     <!-- HOME GRID -->
     <div id="home-grid" class="app-grid-screen">
       <div class="app-grid">
-        <button type="button" class="app-icon" data-card="control" onclick="openPage('dashboard')">
+        <button type="button" class="app-icon" data-card="control" onclick="openPage('dashboard')" style="display:none">
           <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/control.png" alt="" draggable="false"></span>
           <span class="app-icon-label">בקרה</span>
+        </button>
+        <button type="button" class="app-icon" data-expense="withdrawals" onclick="openBlueTab('withdrawals-tab', true)">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/withdrawals.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">משיכות</span>
         </button>
         <button type="button" class="app-icon" data-card="scenarios" onclick="openPage('control')">
           <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/scenarios.png" alt="" draggable="false"></span>
@@ -203,10 +216,6 @@ button.settlement-team-card { appearance:none; -webkit-appearance:none; font-fam
         <button type="button" class="app-icon" data-expense="referrals" onclick="openBlueTab('referrals')">
           <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/referrals.png" alt="" draggable="false"></span>
           <span class="app-icon-label">חבר מביא חבר</span>
-        </button>
-        <button type="button" class="app-icon" data-expense="withdrawals" onclick="openBlueTab('withdrawals-tab')">
-          <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/withdrawals.png" alt="" draggable="false"></span>
-          <span class="app-icon-label">משיכות</span>
         </button>
         <button type="button" class="app-icon" data-expense="general" onclick="openBlueTab('expenses')">
           <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/general.png" alt="" draggable="false"></span>
@@ -1605,15 +1614,34 @@ function switchTab(tab) {
   }
 }
 
+var _shulchanLoaded = false;
+function openShulchan() {
+  if (!getCurrentUser()) return; // defined in app.js — null until Google sign-in completes
+  if (!_shulchanLoaded) {
+    _shulchanLoaded = true;
+    document.getElementById('shulchan-frame').src = 'shulchan.html';
+  }
+  showShulchanSection();
+}
+
+function showShulchanSection() {
+  document.getElementById('landing-screen').style.display = 'none';
+  document.getElementById('contacts-section').style.display = 'none';
+  document.getElementById('shulchan-section').style.display = 'block';
+  document.getElementById('management-section').style.display = 'none';
+}
+
 function showLandingScreen() {
   document.getElementById('landing-screen').style.display = 'flex';
   document.getElementById('contacts-section').style.display = 'none';
+  document.getElementById('shulchan-section').style.display = 'none';
   document.getElementById('management-section').style.display = 'none';
 }
 
 function showContactsSection() {
   document.getElementById('landing-screen').style.display = 'none';
   document.getElementById('contacts-section').style.display = 'block';
+  document.getElementById('shulchan-section').style.display = 'none';
   document.getElementById('management-section').style.display = 'none';
   document.getElementById('tab-contacts').classList.add('g-tab--active');
   document.getElementById('tab-management').classList.remove('g-tab--active');
@@ -1622,6 +1650,7 @@ function showContactsSection() {
 function showManagementSection() {
   document.getElementById('landing-screen').style.display = 'none';
   document.getElementById('contacts-section').style.display = 'none';
+  document.getElementById('shulchan-section').style.display = 'none';
   document.getElementById('management-section').style.display = 'block';
   document.getElementById('tab-contacts').classList.remove('g-tab--active');
   document.getElementById('tab-management').classList.add('g-tab--active');
@@ -1632,7 +1661,7 @@ function showManagementSection() {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js?v=20261001a"></script>
-<script src="app.js?v=20261126-sel"></script>
+<script src="app.js?v=20261206-wd1"></script>
 <script src="event-expenses.js?v=20261124a"></script>
 <script>
 if ('serviceWorker' in navigator) {

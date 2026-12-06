@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>השולחן החברי 🃏</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f0f1a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="השולחן החברי">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<link rel="stylesheet" href="shulchan-style.css?v=20261206-st1">
+<link rel="stylesheet" href="shulchan-management.css?v=20261206-st1">
+<link rel="stylesheet" href="shulchan-event-expenses.css?v=20261206-st1">
+<link rel="stylesheet" href="landing.css?v=20261206-shulchan">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+/* ===== נזיל נוסף + פודיום התקזזות (עיצוב זהה לקיים) ===== */
+:root { --font: 'Heebo', 'Noto Color Emoji', sans-serif; }
+.fm-tabs { display:flex; gap:8px; margin-bottom:14px; }
+.fm-tab { flex:1; padding:9px 0; border-radius:10px; background:var(--bg-card); border:1px solid var(--border); color:var(--text-secondary); font-family:var(--font); font-size:13.5px; font-weight:500; cursor:pointer; }
+.fm-tab.active { background:rgba(46,204,125,.18); border-color:var(--accent); color:var(--text-primary); font-weight:700; }
+.fm-cat-maor { color:#4da3ff; }
+.fm-cat-ido { color:var(--warning); }
+.fm-cat-branch { color:var(--text-secondary); }
+.bit-other-team-row { display:flex; align-items:center; gap:12px; margin-top:8px; }
+.bit-other-radio { display:flex; align-items:center; gap:4px; font-size:12.5px; color:var(--text-secondary); cursor:pointer; }
+.bit-other-radio input { accent-color: var(--accent); }
+#bit_other_name.fm-cat-rename { font:inherit; color:inherit; background:none; border:none; outline:none; min-width:40px; cursor:text; }
+#bit_other_name.fm-cat-rename:empty::before { content:attr(data-ph); }
+#bit_other_name.fm-cat-rename:focus { box-shadow:0 0 0 2px rgba(46,204,125,0.28); border-radius:4px; }
+.dash-team-row { display:flex; justify-content:space-between; align-items:center; padding:8px 4px; font-size:13px; font-weight:700; border-bottom:1px solid var(--border); cursor:pointer; }
+.dash-team-row:hover { color:var(--accent); }
+.dash-team-sub { border-bottom:1px dashed var(--border); }
+/* funds extra tab compaction */
+.fm-tabs { margin-bottom:10px !important; }
+.fm-tab { padding:7px 0 !important; font-size:13px !important; }
+/* popup row compaction + taller sheet */
+#management-section .dash-detail-sheet { max-height:86vh !important; }
+.md-list-item.dash-calc-row { padding:7px 10px !important; min-height:40px !important; box-sizing:border-box !important; }
+.md-list-item.dash-calc-row .md-list-title { font-size:13px !important; }
+.md-list-item.dash-calc-row .md-list-subtitle { font-size:11px !important; }
+.dash-team-row { padding:10px 6px !important; font-size:13px !important; min-height:44px !important; box-sizing:border-box !important; }
+.dash-formula { padding:6px 8px !important; font-size:10.5px !important; margin-bottom:6px !important; }
+.dash-calc-section { font-size:11px !important; margin:6px 0 2px !important; }
+.dash-detail-sheet .md-sheet-title { font-size:14px !important; margin-bottom:6px !important; }
+/* settlement podium */
+.settlement-podium { margin-bottom:16px; }
+.settlement-profit-card { text-align:center; padding:14px; margin-bottom:10px; border:1px solid var(--positive); background:linear-gradient(180deg, rgba(0,212,170,.14), var(--bg-card)); }
+.settlement-profit-label { font-size:13px; color:var(--text-secondary); }
+.settlement-profit-val { font-size:24px; font-weight:700; color:var(--positive); margin-top:2px; }
+.settlement-podium-teams { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+button.settlement-team-card { appearance:none; -webkit-appearance:none; font-family:var(--font); color:inherit; cursor:pointer; text-align:center; padding:12px 8px; }
+.settlement-team-maor { border:1px solid #4da3ff !important; border-top:3px solid #4da3ff !important; background:linear-gradient(180deg, rgba(77,163,255,.16), var(--bg-card)); }
+.settlement-team-maor .settlement-team-title { color:#4da3ff !important; font-weight:700; }
+.settlement-team-ido { border:1px solid var(--warning) !important; border-top:3px solid var(--warning) !important; background:linear-gradient(180deg, rgba(255,165,2,.16), var(--bg-card)); }
+.settlement-team-ido .settlement-team-title { color:var(--warning) !important; font-weight:700; }
+.settlement-team-big { font-size:19px; font-weight:700; margin-top:4px; }
+.settlement-team-tap { font-size:10px; color:var(--text-secondary); margin-top:5px; }
+.st-new-tag { font-size:9px; background:rgba(46,204,125,.2); color:var(--accent); border-radius:4px; padding:1px 5px; margin-right:4px; }
+#preview-badge { position:fixed; top:52px; left:50%; transform:translateX(-50%); z-index:99999; background:var(--warning); color:#111; font-size:10px; font-weight:700; border-radius:6px; padding:2px 8px; font-family:var(--font); pointer-events:none; }
+</style>
+</head>
+<body>
+
+<!-- TOAST NOTIFICATION -->
+<div id="notification"></div>
+
+<!-- ===================== GLOBAL 2-TAB NAV (hidden — replaced by landing) ===================== -->
+<div id="global-tabs" style="display:none">
+  <button class="g-tab g-tab--active" id="tab-contacts" onclick="switchTab('contacts')">📋 אנשי קשר</button>
+  <button class="g-tab" id="tab-management" onclick="switchTab('management')">⚙️ ניהול</button>
+</div>
+
+<!-- ===================== LANDING SCREEN ===================== -->
+<div id="landing-screen" class="app-grid-screen landing-screen" style="display:none">
+  <div class="landing-logo">
+    <img src="logo1.png" alt="לוגו" class="landing-logo-img">
+    <div class="landing-title">האיחוד</div>
+  </div>
+  <div class="app-grid landing-grid">
+    <button type="button" class="app-icon" onclick="switchTab('management')">
+      <span class="app-icon-img app-icon-img--bare"><img class="landing-leads-img" src="icons/home/snif.png" alt="" draggable="false"></span>
+      <span class="app-icon-label">הסניף הדיגיטלי</span>
+      <span class="app-icon-sub">קופה וחובות</span>
+    </button>
+    <button type="button" class="app-icon" onclick="openShulchan()">
+      <span class="app-icon-img app-icon-img--bare"><img class="landing-leads-img" src="icons/home/shulchan.png" alt="" draggable="false"></span>
+      <span class="app-icon-label">השולחן החברי</span>
+      <span class="app-icon-sub">קופה וחובות</span>
+    </button>
+    <button type="button" class="app-icon" onclick="showContactsSection()">
+      <span class="app-icon-img" aria-hidden="true">📋</span>
+      <span class="app-icon-label">אנשי קשר</span>
+      <span class="app-icon-sub">וואטסאפ וסטטוסים</span>
+    </button>
+    <a class="app-icon app-icon--leads" id="landing-leads-card" href="https://maor-registration.pages.dev/admin" target="_blank" rel="noopener">
+      <span class="app-icon-img" aria-hidden="true">🙋</span>
+      <span class="app-icon-label">לידים</span>
+      <span class="app-icon-sub">השולחן החברי</span>
+    </a>
+  </div>
+  <div class="landing-user" id="landing-user" hidden>
+    <span>מחובר:</span>
+    <span class="landing-user-name" id="landing-user-name"></span>
+    <button type="button" class="landing-logout" onclick="doLogout()">התנתק</button>
+  </div>
+</div>
+
+<!-- ===================== CONTACTS SECTION ===================== -->
+<div id="contacts-section" style="display:none">
+  <div class="contacts-topbar">
+    <button class="back-btn" onclick="showLandingScreen()">&#8592; ראשי</button>
+    <span class="contacts-topbar-title">📋 אנשי קשר</span>
+  </div>
+</div>
+
+<!-- ===================== MANAGEMENT SECTION ===================== -->
+<div id="management-section" style="display:none">
+
+  <!-- MAIN APP -->
+  <div id="app">
+
+    <!-- TOP NAVBAR -->
+    <header id="topbar">
+      <button id="home-btn" class="back-btn" onclick="showLandingScreen()" title="חזרה לדף הראשי">&#8592; ראשי</button>
+      <button id="back-btn" class="back-btn" hidden>&#8592; חזור</button>
+      <div class="topbar-brand">
+        <img src="icons/home/shulchan.png" alt="לוגו" class="topbar-logo">
+        <span class="topbar-title">השולחן החברי</span>
+      </div>
+      <div class="topbar-user">
+        <span class="user-badge" id="user-badge">—</span>
+        <button class="btn-logout-top" onclick="doLogout()" title="התנתק" aria-label="התנתק">🚪</button>
+      </div>
+    </header>
+
+    <!-- HOME GRID -->
+    <div id="home-grid" class="app-grid-screen">
+      <div class="app-grid">
+        <button type="button" class="app-icon" data-card="control" onclick="openPage('dashboard')" style="display:none">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/control.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">בקרה</span>
+        </button>
+        <button type="button" class="app-icon" data-expense="withdrawals" onclick="openBlueTab('withdrawals-tab', true)">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/withdrawals.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">משיכות</span>
+        </button>
+        <button type="button" class="app-icon" data-card="scenarios" onclick="openPage('control')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/scenarios.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">בקרה - תרחישים</span>
+        </button>
+        <button type="button" class="app-icon" data-card="funds" onclick="openPage('funds')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/funds.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">הזנת כספים</span>
+        </button>
+        <button type="button" class="app-icon" data-card="expenses" onclick="openBlueGrid()">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/expenses.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">הוצאות</span>
+        </button>
+        <button type="button" class="app-icon" data-card="debts" onclick="openPage('debts')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/debts.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">חובות</span>
+        </button>
+        <button type="button" class="app-icon" data-card="player-debts" onclick="openPage('player-debts')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/player-debts.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">חובות <b class="letter-emph">ל</b>שחקנים</span>
+        </button>
+        <button type="button" class="app-icon" data-card="graphs" onclick="openPage('history')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/graphs.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">גרפים</span>
+        </button>
+        <button type="button" class="app-icon" data-card="players" onclick="openPage('players')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/players.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">ניהול שחקנים</span>
+        </button>
+        <button type="button" class="app-icon" data-card="settlement" onclick="openPage('settlement')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/settlement.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">התקזזות</span>
+        </button>
+        <button type="button" class="app-icon" data-card="meetings" onclick="openPage('meetings')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/home/meetings.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">ישיבות</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BLUE TABLE SUB-GRID -->
+    <div id="blue-grid" class="app-grid-screen" hidden>
+      <div class="app-grid">
+        <button type="button" class="app-icon" data-expense="rakeback" onclick="openBlueTab('rakeback')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/rakeback.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">החזר גנייה</span>
+        </button>
+        <button type="button" class="app-icon" data-expense="tournaments" onclick="openBlueTab('tournaments')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/tournaments.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">טורנירים</span>
+        </button>
+        <button type="button" class="app-icon" data-expense="bonuses" onclick="openBlueTab('bonuses')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/bonuses.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">בונוסים</span>
+        </button>
+        <button type="button" class="app-icon" data-expense="referrals" onclick="openBlueTab('referrals')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/referrals.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">חבר מביא חבר</span>
+        </button>
+        <button type="button" class="app-icon" data-expense="general" onclick="openBlueTab('expenses')">
+          <span class="app-icon-img"><img class="app-icon-3d" src="icons/expenses/general.png" alt="" draggable="false"></span>
+          <span class="app-icon-label">הוצאות כללית</span>
+        </button>
+        <button type="button" class="app-icon" data-expense="events" onclick="openPage('event-expenses')">
+          <span class="app-icon-img"><svg class="app-icon-3d" viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="9" y="12" width="38" height="36" rx="9" fill="#54359c" stroke="#c4a6ff" stroke-width="2"/><path d="M9 24h38M19 8v9M37 8v9" stroke="#e8d9ff" stroke-width="3" stroke-linecap="round"/><path d="m28 29 2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z" fill="#ecd8ff"/></svg></span>
+          <span class="app-icon-label">אירוע</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content">
+
+      <!-- ===== PAGE 1: DASHBOARD ===== -->
+      <div id="page-dashboard" class="page">
+        <div class="dash-stats">
+            <button type="button" class="stat-card accent" onclick="openDashStatDetail('liquid')">
+              <span class="stat-label">כסף נזיל <span class="stat-note-i" role="button" aria-label="הסבר" onclick="toggleStatNote(event,'val-liquid-sub')">i</span></span>
+              <span class="stat-value"><span class="currency">₪</span><span id="val-liquid">—</span></span>
+              <span class="stat-sub stat-note" id="val-liquid-sub" hidden></span>
+            </button>
+            <button type="button" class="stat-card accent" onclick="openDashStatDetail('total')">
+              <span class="stat-label">סה"כ בקופה <span class="stat-note-i" role="button" aria-label="הסבר" onclick="toggleStatNote(event,'val-total-note')">i</span></span>
+              <span class="stat-value"><span class="currency">₪</span><span id="val-total">—</span></span>
+              <span class="stat-sub stat-note" id="val-total-note" hidden>כסף נזיל + חובות</span>
+            </button>
+            <button type="button" class="stat-card warning" onclick="openDashStatDetail('counter')">
+              <span class="stat-label">Counter <span class="stat-note-i" role="button" aria-label="הסבר" onclick="toggleStatNote(event,'val-counter-sub')">i</span></span>
+              <span class="stat-value"><span class="currency">₪</span><span id="val-counter-ils">—</span></span>
+              <span class="stat-sub stat-note" id="val-counter-sub" hidden></span>
+            </button>
+            <button type="button" class="stat-card warning" onclick="openDashStatDetail('badbeat-full')">
+              <span class="stat-label">BadBeat <span class="stat-note-i" role="button" aria-label="הסבר" onclick="toggleStatNote(event,'val-badbeat-full-sub')">i</span></span>
+              <span class="stat-value"><span class="currency">₪</span><span id="val-badbeat-full-ils">—</span></span>
+              <span class="stat-sub stat-note" id="val-badbeat-full-sub" hidden></span>
+            </button>
+            <button type="button" class="stat-card" id="card-profit" onclick="openDashStatDetail('profit')">
+              <span class="stat-label">רווח כללי</span>
+              <span class="stat-value" id="sv-profit"><span class="currency">₪</span><span id="val-profit">—</span></span>
+              <span class="stat-sub" id="val-profit-sub"></span>
+            </button>
+            <div class="stat-card accent" id="card-remain-liquid">
+              <span class="stat-label">נזיל שיישאר בקופה</span>
+              <span class="stat-value"><span class="currency">₪</span><span id="val-remain-liquid">—</span></span>
+              <span class="stat-sub" id="val-remain-liquid-sub"></span>
+              <span class="remain-slider">
+                <span class="remain-slider-head"><span class="stat-note-i" role="button" aria-label="הסבר" onclick="event.stopPropagation(); document.getElementById('remain-info-dialog').showModal()">i</span><span class="remain-slider-value" id="remain-counter-pct-val">100%</span></span>
+                
+                <input type="range" class="remain-slider-input" id="remain-counter-pct" min="0" max="100" step="1" value="100" aria-label="כמה מהקאונטר להשאיר במועדון" oninput="onRemainCounterSliderInput()" onchange="onRemainCounterSliderChange()">
+              </span>
+            </div>
+            <button type="button" class="stat-card positive" onclick="openDashStatDetail('profit-ido')">
+              <span class="stat-label">רווח עידו <span class="stat-note-i" role="button" aria-label="הסבר" onclick="toggleStatNote(event,'profit-ido-note')">i</span></span>
+              <span class="stat-value positive"><span class="currency">₪</span><span id="val-profit-ido">—</span></span>
+              <span class="stat-sub stat-note" id="profit-ido-note" hidden>לאחר חובות: <span id="val-profit-ido-net">—</span></span>
+            </button>
+            <button type="button" class="stat-card positive" onclick="openDashStatDetail('profit-maor')">
+              <span class="stat-label">רווח מאור <span class="stat-note-i" role="button" aria-label="הסבר" onclick="toggleStatNote(event,'profit-maor-note')">i</span></span>
+              <span class="stat-value positive"><span class="currency">₪</span><span id="val-profit-maor">—</span></span>
+              <span class="stat-sub stat-note" id="profit-maor-note" hidden>לאחר חובות: <span id="val-profit-maor-net">—</span></span>
+            </button>
+            <button type="button" class="stat-card negative" onclick="openDashStatDetail('debts')">
+              <span class="stat-label">סה"כ חובות</span>
+              <span class="stat-value"><span class="currency">₪</span><span id="val-debt-total">—</span></span>
+              <span class="stat-sub">&nbsp;</span>
+            </button>
+            <button type="button" class="stat-card negative" onclick="openDashStatDetail('expenses')">
+              <span class="stat-label">סה"כ הוצאות (₪)</span>
+              <span class="stat-value"><span class="currency">₪</span><span id="val-expenses-ils">—</span></span>
+              <span class="stat-sub">&nbsp;</span>
+            </button>
+        </div>
+
+        <div class="dash-close-period-wrap">
+          <button type="button" class="dash-close-period-btn" onclick="navigate('settlement')">🔒 סגור תקופה</button>
+        </div>
+
+        <div class="card" id="rake-control-card" hidden>
+          <h3 class="section-title rake-control-title">🎯 בקרת גנייה</h3>
+          <div class="dash-bt-grid">
+            <div class="dash-bt-item">
+              <span class="dash-bt-label">Total Rake (App)</span>
+              <span class="dash-bt-val" id="ctrl-rake">—</span>
+            </div>
+            <div class="dash-bt-item">
+              <span class="dash-bt-label">רווח כללי</span>
+              <span class="dash-bt-val" id="ctrl-profit">—</span>
+            </div>
+            <div class="dash-bt-item">
+              <span class="dash-bt-label">פער</span>
+              <span class="dash-bt-val" id="ctrl-gap">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-sticky-close dash-sticky-bb" id="dash-bb-slider-wrap">
+          <div class="dash-bb-slider">
+            <div class="dash-bb-slider-head">
+              <span class="dash-bb-slider-label-wrap">
+                <span class="dash-bb-slider-label">אחוז BadBeat בחישוב הרווח</span>
+                <button type="button" class="dash-bb-note-i" id="dash-bb-note-btn" aria-label="הסבר" aria-expanded="false" onclick="toggleDashBBNote(event)">i</button>
+              </span>
+              <span class="dash-bb-slider-value" id="dash-bb-percent-val">100%</span>
+            </div>
+            <input type="range" class="dash-bb-slider-input" id="dash-bb-percent" min="0" max="100" step="1"
+                   aria-valuemin="0" aria-valuemax="100" aria-labelledby="dash-bb-slider-wrap"
+                   oninput="onDashBBSliderInput()" onchange="onDashBBSliderChange()">
+            <div class="dash-bb-slider-ticks" aria-hidden="true"><span>0%</span><span>100%</span></div>
+            <div class="dash-bb-slider-note" id="dash-bb-slider-note" hidden>אחוז ה-BadBeat שנשאר כרזרבה ומופחת מהרווח. בכל פתיחה מתחיל ב-35%. חישוב בלבד, לא מזיז כסף</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== PAGE: בקרה - תרחישים (תצוגה נוספת בלבד, נתונים זהים לדשבורד) ===== -->
+      <div id="page-control" class="page">
+        <div class="page-header">
+          <h1>בקרה - תרחישים</h1>
+          <p>ניהול תקופה והחלטת משיכה</p>
+        </div>
+        <div class="pd-glow-line" aria-hidden="true"></div>
+        <div class="pd-period-chip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg> תקופה נוכחית</div>
+
+        <div class="pd-summary">
+          <div class="pd-row pd-row-2">
+            <button type="button" class="pd-card pd-c-total" onclick="openDashStatDetail('total')">
+              <span class="pd-card-head"><span class="pd-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="10" r="5.5"/><path d="M14.8 6a5.5 5.5 0 1 1-8.3 7.3"/><path d="M6.5 10h5"/></svg></span>
+              <span class="pd-card-label">סה"כ בקופה
+                <span class="stat-note-i" role="button" aria-label="הסבר" aria-expanded="false" onclick="toggleStatNote(event,'pd-note-total')">i</span>
+              </span></span>
+              <span class="pd-card-value"><span class="currency">₪</span><span id="pd-val-total">—</span></span>
+              <span class="pd-card-sub">נזיל + חובות</span>
+              <span class="pd-card-note stat-note" id="pd-note-total" hidden>כסף נזיל + חובות</span>
+            </button>
+            <button type="button" class="pd-card pd-c-liquid" onclick="openDashStatDetail('liquid')">
+              <span class="pd-card-head"><span class="pd-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M15.5 14.5h2"/></svg></span>
+              <span class="pd-card-label">כסף נזיל
+                <span class="stat-note-i" role="button" aria-label="הסבר" aria-expanded="false" onclick="toggleStatNote(event,'pd-note-liquid')">i</span>
+              </span></span>
+              <span class="pd-card-value"><span class="currency">₪</span><span id="pd-val-liquid">—</span></span>
+              <span class="pd-card-note stat-note" id="pd-note-liquid" hidden></span>
+            </button>
+          </div>
+          <div class="pd-row pd-row-3">
+            <button type="button" class="pd-card pd-c-counter" onclick="openDashStatDetail('counter')">
+              <span class="pd-card-head"><span class="pd-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20M6.3 6.3l1.8 1.8M15.9 15.9l1.8 1.8M17.7 6.3l-1.8 1.8M8.1 15.9l-1.8 1.8"/></svg></span>
+              <span class="pd-card-label">Counter
+                <span class="stat-note-i" role="button" aria-label="הסבר" aria-expanded="false" onclick="toggleStatNote(event,'pd-note-counter')">i</span>
+              </span></span>
+              <span class="pd-card-value"><span class="currency">₪</span><span id="pd-val-counter-ils">—</span></span>
+              <span class="pd-card-note stat-note" id="pd-note-counter" hidden></span>
+            </button>
+            <button type="button" class="pd-card pd-c-badbeat" onclick="openDashStatDetail('badbeat-full')">
+              <span class="pd-card-head"><span class="pd-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C9 7 5.5 9.5 5.5 13a4.2 4.2 0 0 0 6.5 3.4c-.3 1.6-.9 2.8-1.5 3.6h3c-.6-.8-1.2-2-1.5-3.6a4.2 4.2 0 0 0 6.5-3.4C18.5 9.5 15 7 12 3z"/></svg></span>
+              <span class="pd-card-label">BadBeat
+                <span class="stat-note-i" role="button" aria-label="הסבר" aria-expanded="false" onclick="toggleStatNote(event,'pd-note-badbeat')">i</span>
+              </span></span>
+              <span class="pd-card-value"><span class="currency">₪</span><span id="pd-val-badbeat-full-ils">—</span></span>
+              <span class="pd-card-note stat-note" id="pd-note-badbeat" hidden></span>
+            </button>
+            <button type="button" class="pd-card pd-c-sel">
+              <span class="pd-card-head"><span class="pd-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+              <span class="pd-card-label"><bdi dir="ltr" class="pd-sel-title">%BadBeat+Counter</bdi>
+                <span class="stat-note-i" role="button" aria-label="הסבר" aria-expanded="false" onclick="toggleStatNote(event,'pd-note-sel')">i</span>
+              </span></span>
+              <span class="pd-card-value"><span class="currency">₪</span><span id="pd-val-sel">—</span></span>
+              <span class="pd-card-note stat-note" id="pd-note-sel" hidden>Counter + BadBeat לפי האחוזים שנבחרו בשני הסליידרים. תצוגה בלבד</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="pd-card pd-c-profit" onclick="openDashStatDetail('profit')">
+          <span class="pd-profit-head">
+            <span class="pd-profit-chart" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="4" y="14" width="3.6" height="6" rx="1"/><rect x="10.2" y="10" width="3.6" height="10" rx="1"/><rect x="16.4" y="5" width="3.6" height="15" rx="1"/></svg></span>
+            <span class="pd-card-label">רווח כללי</span>
+            <span class="stat-note-i" role="button" aria-label="פירוט רווח" onclick="event.stopPropagation();openDashStatDetail('profit')">i</span>
+          </span>
+          <span class="pd-profit-row">
+            <span class="pd-partner" role="button" aria-label="עריכת רווח מאור" onclick="editProfitValue(event,'maor')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/></svg>מאור <b id="pd-val-profit-maor">—</b></span>
+            <span class="pd-profit-center" role="button" aria-label="עריכת רווח כללי" onclick="editProfitValue(event,'total')">
+              <span class="pd-profit-value" id="pd-sv-profit"><span class="currency">₪</span><span id="pd-val-profit">—</span></span>
+              <span class="pd-profit-manual" id="pd-val-profit-sub" hidden>ערך ידני</span>
+            </span>
+            <span class="pd-partner" role="button" aria-label="עריכת רווח עידו" onclick="editProfitValue(event,'ido')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/></svg>עידו <b id="pd-val-profit-ido">—</b></span>
+          </span>
+        </button>
+        <div class="pd-profit-edit-row" id="pd-profit-edit-row" hidden>
+          <span class="pd-profit-edit-label" id="pd-profit-edit-label"></span>
+          <span class="pd-profit-edit-controls">
+            <input type="number" inputmode="decimal" id="pd-profit-edit-input" enterkeyhint="done" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();saveProfitEdit();}">
+            <button type="button" class="pd-mini-btn pd-mini-save" onclick="saveProfitEdit()">שמור</button>
+            <button type="button" class="pd-mini-btn" onclick="cancelProfitEdit()">ביטול</button>
+          </span>
+        </div>
+
+        <div class="pd-scenario">
+          <div class="pd-scenario-title">התאמת הרווח <span class="pd-title-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 16 8"/><path d="M17 3l.7 1.8 1.8.7-1.8.7L17 8l-.7-1.8-1.8-.7 1.8-.7zM20 10l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4zM4 4l.4 1 1 .4-1 .4L4 6.8l-.4-1-1-.4 1-.4z"/></svg></span></div>
+          <div class="pd-slider-row">
+            <div class="pd-slider-head">
+              <span class="pd-slider-label">אחוז BadBeat בחישוב
+                <span class="stat-note-i" role="button" aria-label="הסבר" aria-expanded="false" onclick="toggleStatNote(event,'pd-bb-note')">i</span>
+              </span>
+              <span class="pd-slider-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C9 7 5.5 9.5 5.5 13a4.2 4.2 0 0 0 6.5 3.4c-.3 1.6-.9 2.8-1.5 3.6h3c-.6-.8-1.2-2-1.5-3.6a4.2 4.2 0 0 0 6.5-3.4C18.5 9.5 15 7 12 3z"/></svg></span>
+              <span class="pd-slider-amt" id="pd-bb-amt" dir="ltr"></span>
+              <b class="pd-badge" id="pd-bb-percent-val">100%</b>
+            </div>
+            <input type="range" class="pd-range pd-range-bb" id="pd-bb-percent" min="0" max="100" step="1"
+                   oninput="onDashBBSliderInput(this)" onchange="onDashBBSliderChange()">
+            <div class="pd-ticks" aria-hidden="true"><span>0%</span><span>100%</span></div>
+            <div class="pd-slider-note stat-note" id="pd-bb-note" hidden>אחוז ה-BadBeat שנשאר כרזרבה ומופחת מהרווח. בכל פתיחה מתחיל ב-35%. חישוב בלבד, לא מזיז כסף</div>
+          </div>
+
+          <div class="pd-slider-row">
+            <div class="pd-slider-head">
+              <span class="pd-slider-label">כמה מהקאונטר להשאיר במועדון
+                <span class="stat-note-i" role="button" aria-label="הסבר" aria-expanded="false" onclick="toggleStatNote(event,'pd-remain-note')">i</span>
+              </span>
+              <span class="pd-slider-icon pd-icon-counter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v2.5M12 17.5V20M4 12h2.5M17.5 12H20M6.3 6.3l1.8 1.8M15.9 15.9l1.8 1.8M17.7 6.3l-1.8 1.8M8.1 15.9l-1.8 1.8"/></svg></span>
+              <span class="pd-slider-amt" id="pd-remain-amt" dir="ltr"></span>
+              <b class="pd-badge" id="pd-remain-pct-val">100%</b>
+            </div>
+            <input type="range" class="pd-range pd-range-counter" id="pd-remain-pct" min="0" max="100" step="1"
+                   oninput="onRemainCounterSliderInput(this)" onchange="onRemainCounterSliderChange()">
+            <div class="pd-ticks" aria-hidden="true"><span>0%</span><span>100%</span></div>
+            <div class="pd-slider-note stat-note" id="pd-remain-note" hidden>100% = כל הקאונטר מופחת מהרווח · 0% = לא מופחת בכלל · מעדכן את הרווח הכללי ואת מד הנזילות · הבחירה נשמרת לתקופה</div>
+          </div>
+
+          <div class="pd-meter is-empty" id="pd-meter">
+            <div class="pd-meter-head">
+              <span class="pd-meter-title">בטיחות המשיכה
+                <span class="stat-note-i" role="button" aria-label="הסבר" aria-expanded="false" onclick="toggleStatNote(event,'pd-meter-note')">i</span>
+              </span>
+              <span class="pd-meter-rem"><span id="pd-meter-remain-label">יתרת ביטחון</span>: <b>₪<span id="pd-meter-remain-val">—</span></b></span>
+            </div>
+            <div class="pd-meter-bar" aria-hidden="true"><div class="pd-meter-fill" id="pd-meter-fill"></div></div>
+            <div class="pd-meter-foot">
+              <span class="pd-meter-req">משיכה אפשרית: <b>₪<span id="pd-meter-max">—</span></b></span>
+              <span class="pd-meter-req">משיכה נבחרת: <b>₪<span id="pd-meter-required">—</span></b></span>
+            </div>
+            <div class="pd-meter-note stat-note" id="pd-meter-note" hidden>
+              <span class="pd-meter-note-row">כסף נזיל <b>₪<span id="pd-mn-liquid">—</span></b></span>
+              <span class="pd-meter-note-row">Counter מלא (100%) <b>₪<span id="pd-mn-counter">—</span></b></span>
+              <span class="pd-meter-note-row">BadBeat מלא <b>₪<span id="pd-mn-bbfull">—</span></b></span>
+              <span class="pd-meter-note-row"><span>BadBeat לכיסוי (<span id="pd-mn-bbpct">—</span>%)</span> <b>₪<span id="pd-mn-bb">—</span></b></span>
+              <span class="pd-meter-note-row">כיסוי נדרש = Counter + BadBeat לכיסוי <b>₪<span id="pd-mn-cover">—</span></b></span>
+              <span class="pd-meter-note-row">משיכה אפשרית = MAX(0, נזיל − כיסוי) <b>₪<span id="pd-mn-max">—</span></b></span>
+              <span class="pd-meter-note-row">משיכה נבחרת (רווח למשיכה) <b>₪<span id="pd-mn-profit">—</span></b></span>
+              <span class="pd-meter-note-row">נזיל לאחר משיכה <b>₪<span id="pd-mn-remain">—</span></b></span>
+              <span class="pd-meter-note-row">יתרת ביטחון = נזיל לאחר משיכה − כיסוי <b dir="ltr">₪<span id="pd-mn-margin">—</span></b></span>
+              <span class="pd-meter-note-row pd-mn-block" id="pd-mn-basegap" hidden>גם ללא משיכה חסרים <b>₪<span id="pd-mn-basegap-val">—</span></b> לכיסוי</span>
+              <span class="pd-meter-note-row pd-mn-block">ירוק: נשאר עודף של לפחות 20% מהכיסוי הנדרש</span>
+              <span class="pd-meter-note-row pd-mn-block">כתום: הכיסוי מלא, אך היתרה נמוכה מ־20% מהכיסוי</span>
+              <span class="pd-meter-note-row pd-mn-block">אדום: אין מספיק כסף לכיסוי אחרי המשיכה</span>
+              <span class="pd-meter-note-row pd-mn-block">המד משתמש תמיד ב־100% מהקאונטר ובאחוז ה־BadBeat שנבחר בסליידר.</span>
+            </div>
+          </div>
+
+          
+        </div>
+
+        <div class="pd-row pd-row-2 pd-mini-stats">
+            <button type="button" class="pd-card pd-c-debt" onclick="openDashStatDetail('debts')">
+              <span class="pd-card-head"><span class="pd-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/></svg></span>
+              <span class="pd-card-label">חובות</span></span>
+              <span class="pd-card-value"><span class="currency">₪</span><span id="pd-val-debt-total">—</span></span>
+            </button>
+            <button type="button" class="pd-card pd-c-exp" onclick="openDashStatDetail('expenses')">
+              <span class="pd-card-head"><span class="pd-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span>
+              <span class="pd-card-label">הוצאות</span></span>
+              <span class="pd-card-value"><span class="currency">₪</span><span id="pd-val-expenses-ils">—</span></span>
+            </button>
+          </div>
+
+        <div class="pd-actions">
+          <button type="button" class="pd-card pd-c-leumi" onclick="openDashStatDetail('leumi')">
+            <span class="pd-card-head"><span class="pd-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20.5h17"/></svg></span>
+            <span class="pd-card-label">יתרה בלאומי</span></span>
+            <span class="pd-card-value"><span class="currency">₪</span><span id="val-bank-leumi">—</span></span>
+          </button>
+          <button type="button" class="pd-card pd-c-rake" id="pd-rake-mini" hidden onclick="openDashStatDetail('extra-summary')">
+            <span class="pd-card-head"><span class="pd-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-6M12 20V6M17 20v-9"/></svg></span>
+            <span class="pd-card-label">בקרת גבייה</span></span>
+            <span class="pd-card-value"><span id="pd-ctrl-rake">—</span></span>
+            <span class="pd-card-sub">רווח <span id="pd-ctrl-profit">—</span> · פער <span id="pd-ctrl-gap">—</span></span>
+          </button>
+          <button type="button" class="pd-act-close" onclick="navigate('settlement')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2 8 2 13 0v9c-5 2-9-2-13 0"/></svg> סגור תקופה</button>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 2: FUNDS ===== -->
+      <div id="page-funds" class="page">
+
+        <div class="fm-card">
+
+          <!-- כותרת המסך — כמו בהדמיה -->
+          <div class="fm-head">
+            <div class="fm-head-title">
+              <span class="fm-head-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8v-6"/><path d="M5 11.5v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8v-6"/></svg></span>
+              <div>
+                <div class="fm-head-h1">עדכון יתרות</div>
+                <div class="fm-head-sub">כל הנתונים במקום אחד</div>
+              </div>
+            </div>
+            <div class="fm-head-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> תקופה נוכחית</div>
+          </div>
+
+          <div id="funds-tab-regular">
+
+          <!-- BIT -->
+          <div class="fm-category fm-g-bit">
+            <div class="fm-cat-label"><img src="Bit.png" alt="Bit" class="fm-logo"> Bit</div>
+            <div class="fm-grid">
+              <div class="fm-cell">
+                <label class="fm-label" for="bit_maor">מאור</label>
+                <div class="fm-input-row">
+                  <input type="number" id="bit_maor" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <label class="fm-label" for="bit_ido">עידו</label>
+                <div class="fm-input-row">
+                  <input type="number" id="bit_ido" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <label class="fm-label" for="bit_ravit">רוית</label>
+                <div class="fm-input-row">
+                  <input type="number" id="bit_ravit" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <label class="fm-label" for="bit_dorin">דורין</label>
+                <div class="fm-input-row">
+                  <input type="number" id="bit_dorin" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PAYBOX -->
+          <div class="fm-category fm-g-paybox">
+            <div class="fm-cat-label"><img src="PayBox.png" alt="PayBox" class="fm-logo"> PayBox</div>
+            <div class="fm-grid">
+              <div class="fm-cell">
+                <div class="fm-label-col">
+                  <label class="fm-label" for="paybox_maor">מאור</label>
+                  <div class="paybox-subtitle fm-subtitle" id="paybox-maor-subtitle" contenteditable="true" spellcheck="false" role="textbox" aria-label="הערת PayBox מאור"></div>
+                </div>
+                <div class="fm-input-row">
+                  <input type="number" id="paybox_maor" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <div class="fm-label-col">
+                  <label class="fm-label" for="paybox_ido">עידו</label>
+                  <div class="paybox-subtitle fm-subtitle" id="paybox-ido-subtitle" contenteditable="true" spellcheck="false" role="textbox" aria-label="הערת PayBox עידו"></div>
+                </div>
+                <div class="fm-input-row">
+                  <input type="number" id="paybox_ido" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHIPS COUNTER -->
+          <div class="fm-category fm-g-chips">
+            <div class="fm-cat-label">🎰 ספירת צ'יפים</div>
+            <div class="fm-grid">
+              <div class="fm-cell">
+                <label class="fm-label fm-label-chip" for="counter-value">Counter</label>
+                <div class="fm-input-row">
+                  <input type="number" id="counter-value" placeholder="0" min="0" inputmode="decimal" enterkeyhint="done" autocomplete="off"
+                         oninput="onCounterInput()" onblur="onCounterBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <label class="fm-label fm-label-badbeat" for="badbeat-value">BadBeat</label>
+                <div class="fm-input-row">
+                  <input type="number" id="badbeat-value" placeholder="0" min="0" inputmode="decimal" enterkeyhint="done" autocomplete="off"
+                         oninput="onBadBeatInput()" onblur="onBadBeatBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+            </div>
+            <div class="counter-display fm-chips-total">
+              <span class="counter-label">מוחסר מרווח:</span>
+              <span class="counter-value" id="counter-total-ils">₪0</span>
+            </div>
+          </div>
+
+          <!-- CONTROL -->
+          <div class="fm-category fm-g-control">
+            <div class="fm-cat-label"><span>בקרה</span><span class="fm-ico-side">🎯</span></div>
+            <div class="fm-grid">
+              <div class="fm-cell fm-full-width">
+                <label class="fm-label fm-label-sm" for="rake_app">Total rake (app)</label>
+                <div class="fm-input-row">
+                  <input type="number" id="rake_app" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off"
+                         oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CASHCASH -->
+          <div class="fm-category fm-g-cash">
+            <div class="fm-cat-label">💰 קאשקאש</div>
+            <div class="fm-grid">
+              <div class="fm-cell">
+                <label class="fm-label" for="cashcash_maor">מאור</label>
+                <div class="fm-input-row">
+                  <input type="number" id="cashcash_maor" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <label class="fm-label" for="cashcash_ido">עידו</label>
+                <div class="fm-input-row">
+                  <input type="number" id="cashcash_ido" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          </div><!-- end funds-tab-regular -->
+
+          <!-- ===== נזיל נוסף — מוצג באותו מסך מאוחד (ללא טאבים) ===== -->
+          <div class="fm-extra-wrap">
+            <div class="fm-extra-title">
+              <span class="fm-extra-title-main"><span class="fm-extra-title-icon">💧</span> נזיל נוסף</span>
+              <span class="fm-extra-title-side">$</span>
+            </div>
+          <div id="funds-tab-extra">
+            <div id="extra-schema-warn" hidden style="background:#fff3e0;border:1px solid #ffb74d;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.5;color:#5d4037;">
+              ⚠️ כדי שהסכומים בטאב זה יישמרו, נדרשת הרצת SQL חד-פעמית (נשלח אליך). עד אז אי אפשר להזין כאן סכומים.
+            </div>
+
+          <!-- TEAM MAOR -->
+          <div class="fm-category">
+            <div class="fm-cat-label fm-cat-maor">👥 Team מאור</div>
+            <div class="fm-grid">
+              <div class="fm-cell">
+                <label class="fm-label" for="bank_maor">🏦 בנק מאור</label>
+                <div class="fm-input-row">
+                  <input type="number" id="bank_maor" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <label class="fm-label" for="pocket_maor">👛 כיס פרטי מאור</label>
+                <div class="fm-input-row">
+                  <input type="number" id="pocket_maor" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <label class="fm-label" for="pocket_ravit">👛 כיס פרטי רוית</label>
+                <div class="fm-input-row">
+                  <input type="number" id="pocket_ravit" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BIT OTHER -->
+          <div class="fm-grid" style="margin-bottom:8px">
+            <div class="fm-cell">
+              <div class="fm-label">⚡ <span id="bit_other_name" class="fm-cat-rename" contenteditable="true" spellcheck="false" role="textbox" aria-label="שם ביט אחר" data-ph="ביט אחר"></span></div>
+              <div class="fm-input-row">
+                <input type="number" id="bit_other_amount" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                <span class="fm-cur">₪</span>
+              </div>
+              <div class="bit-other-team-row" style="margin-top:4px;gap:10px">
+                <label class="bit-other-radio" style="font-size:10.5px"><input type="radio" name="bit_other_team" value="maor" onchange="onFundsBlur()" style="width:11px;height:11px"> מאור</label>
+                <label class="bit-other-radio" style="font-size:10.5px"><input type="radio" name="bit_other_team" value="ido" onchange="onFundsBlur()" style="width:11px;height:11px"> עידו</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- TEAM IDO -->
+          <div class="fm-category">
+            <div class="fm-cat-label fm-cat-ido">👥 Team עידו</div>
+            <div class="fm-grid">
+              <div class="fm-cell">
+                <label class="fm-label" for="bank_ido">🏦 בנק עידו</label>
+                <div class="fm-input-row">
+                  <input type="number" id="bank_ido" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <label class="fm-label" for="pocket_ido">👛 כיס פרטי עידו</label>
+                <div class="fm-input-row">
+                  <input type="number" id="pocket_ido" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+              <div class="fm-cell">
+                <label class="fm-label" for="pocket_dorin">👛 כיס פרטי דורין</label>
+                <div class="fm-input-row">
+                  <input type="number" id="pocket_dorin" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" oninput="onFundsInput()" onblur="onFundsBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BRANCH -->
+          <div class="fm-category">
+            <div class="fm-cat-label fm-cat-branch">🏢 השולחן</div>
+            <div class="fm-grid">
+              <div class="fm-cell">
+                <label class="fm-label fm-label-bank" for="bank_leumi">🏦 בנק לאומי</label>
+                <div class="fm-input-row">
+                  <input type="number" id="bank_leumi" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off"
+                         oninput="onBankLeumiInput()" onblur="onBankLeumiBlur()">
+                  <span class="fm-cur">₪</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          </div><!-- end funds-tab-extra -->
+          </div><!-- end fm-extra-wrap -->
+
+        </div>
+
+        <!-- Sticky summary footer -->
+        <div class="fm-sticky-footer">
+          <div class="fm-footer-item">
+            <span class="fm-footer-label">נזיל נוסף</span>
+            <span class="fm-footer-val" id="funds-extra">—</span>
+          </div>
+          <div class="fm-footer-divider"></div>
+          <div class="fm-footer-item">
+            <span class="fm-footer-label">כסף נזיל</span>
+            <span class="fm-footer-val" id="funds-liquid">—</span>
+          </div>
+          <div class="fm-footer-divider"></div>
+          <div class="fm-footer-item">
+            <span class="fm-footer-label">סה"כ בקופה</span>
+            <span class="fm-footer-val" id="funds-total">—</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== PAGE 3: BLUE TABLE ===== -->
+      <div id="page-blue-table" class="page">
+        <div class="page-header">
+          <h1>הוצאות</h1>
+          <p>כל הסכומים בצ'יפים (1 צ'יף = ₪1)</p>
+        </div>
+
+        <!-- blue-tabs replaced by #blue-grid icon launcher above -->
+
+        <!-- Tab: Rakeback -->
+        <div id="bt-rakeback" class="tab-panel">
+          <!-- Rakeback sub-nav: small icon buttons to switch between records / commitments -->
+          <div class="md-tab-bar rb-subnav">
+            <button type="button" class="md-tab active" id="rb-subnav-records"
+                    onclick="switchRakebackSubTab('records'); this.classList.add('active'); document.getElementById('rb-subnav-commitments').classList.remove('active')">
+              📄 רשומות
+            </button>
+            <button type="button" class="md-tab" id="rb-subnav-commitments"
+                    onclick="switchRakebackSubTab('commitments'); this.classList.add('active'); document.getElementById('rb-subnav-records').classList.remove('active')">
+              📋 התחייבויות
+            </button>
+          </div>
+
+          <!-- Sub-tab: Records (existing) -->
+          <div id="rb-sub-records" class="rb-subpanel">
+            <div class="tab-summary" id="bt-rb-summary"></div>
+
+            <!-- FAB -->
+            <button class="md-fab" onclick="openSheet('rb-sheet')" title="הוסף רשומה" aria-label="הוסף רשומה">＋</button>
+
+            <!-- Bottom Sheet -->
+            <div class="md-sheet-overlay" id="rb-sheet" style="display:none">
+              <div class="md-sheet">
+                <div class="md-sheet-handle"></div>
+                <div class="md-sheet-title">הוסף החזר גנייה</div>
+                <div class="form-group">
+                  <label>שחקן</label>
+                  <div style="display:flex;align-items:flex-start;gap:8px">
+                    <div class="player-ac-wrap" id="rb-player-wrap" style="flex:1">
+                      <input type="text" class="player-ac-input" placeholder="חפש שחקן..." autocomplete="off">
+                      <input type="hidden" id="rb-player">
+                      <ul class="player-ac-list"></ul>
+                    </div>
+                    <button type="button" class="md-icon-btn quick-add-player-btn quick-add-player-btn--labeled" onclick="openQuickAddPlayer('rb')" title="הוסף שחקן חדש">➕ שחקן חדש</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>כמות גנייה שנלקחה (צ'יפים)</label>
+                  <input type="number" id="rb-rake" inputmode="decimal" placeholder="0" min="0" oninput="updateRakebackCalc()">
+                </div>
+                <div class="calc-display">
+                  החזר לשחקן: <strong id="rb-calc">0 צ'יפים</strong>
+                </div>
+                <button class="btn btn-primary" onclick="addRakeback()">הוסף רשומה</button>
+                <button class="md-sheet-close" onclick="closeSheet('rb-sheet')">ביטול</button>
+              </div>
+            </div>
+
+            <!-- Card list -->
+            <div class="md-list" id="rb-table-body"><div class="md-list-empty" data-loading role="status">טוען רשומות…</div></div>
+          </div>
+
+          <!-- Sub-tab: Commitments table (payment tracking) -->
+          <div id="rb-sub-commitments" class="rb-subpanel" style="display:none">
+            <div class="rct-toolbar">
+              <button class="btn btn-primary btn-xs" id="rct-addRowBtn">＋ שם</button>
+              <button class="btn btn-secondary btn-xs" id="rct-addColBtn">＋ פעימה</button>
+              <button class="btn btn-secondary btn-xs" id="rct-delColBtn">－ פעימה</button>
+              <button class="rct-excel-btn" id="rct-exportExcelBtn" title="הורד אקסל">📥</button>
+              <button class="btn btn-secondary btn-xs" id="rct-toggleColsBtn" style="display:none">הצג פעימות קודמות</button>
+              <span class="rct-save-pill" id="rct-savePill"><span class="rct-dot"></span><span id="rct-savePillText">נשמר</span></span>
+            </div>
+            <datalist id="rct-players-list"></datalist>
+            <div class="rct-table-scroll">
+              <table class="rct-table">
+                <thead>
+                  <tr id="rct-headRow">
+                    <th class="rct-col-name">שם</th>
+                    <th class="rct-col-pct">%</th>
+                    <!-- payment columns injected here -->
+                    <th id="rct-progress-th" style="display:none"></th>
+                    <th class="rct-col-note-h">הערה</th>
+                    <th class="rct-col-del-h"></th>
+                  </tr>
+                </thead>
+                <tbody id="rct-tbody"></tbody>
+              </table>
+            </div>
+            <div class="rct-footer"><span id="rct-rowCount"></span></div>
+          </div>
+        </div>
+
+        <!-- Tab: Tournaments -->
+        <div id="bt-tournaments" class="tab-panel">
+          <div class="tab-summary" id="bt-tn-summary"></div>
+
+          <!-- FAB -->
+          <button class="md-fab" onclick="openSheet('tn-sheet')" title="הוסף טורניר" aria-label="הוסף טורניר">＋</button>
+
+          <!-- Bottom Sheet -->
+          <div class="md-sheet-overlay" id="tn-sheet" style="display:none">
+            <div class="md-sheet">
+              <div class="md-sheet-handle"></div>
+              <div class="md-sheet-title">הוסף רשומת טורניר</div>
+              <div class="form-group">
+                <label>שחקן זוכה</label>
+                <div style="display:flex;align-items:flex-start;gap:8px">
+                  <div class="player-ac-wrap" id="tn-player-wrap" style="flex:1">
+                    <input type="text" class="player-ac-input" placeholder="חפש שחקן..." autocomplete="off">
+                    <input type="hidden" id="tn-player">
+                    <ul class="player-ac-list"></ul>
+                  </div>
+                  <button type="button" class="md-icon-btn quick-add-player-btn" onclick="openQuickAddPlayer('tn')" title="הוסף שחקן חדש">➕</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>סוג טורניר</label>
+                <select id="tn-type">
+                  <option value="holdem">הולדם</option>
+                  <option value="omaha">אומהה</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>סכום פרס (צ'יפים)</label>
+                <input type="number" id="tn-prize" inputmode="decimal" placeholder="0" min="0">
+              </div>
+              <button class="btn btn-primary" onclick="addTournament()">הוסף רשומה</button>
+              <button class="md-sheet-close" onclick="closeSheet('tn-sheet')">ביטול</button>
+            </div>
+          </div>
+
+          <!-- Card list -->
+          <div class="md-list" id="tn-table-body"><div class="md-list-empty" data-loading role="status">טוען רשומות…</div></div>
+        </div>
+
+        <!-- Tab: Bonuses -->
+        <div id="bt-bonuses" class="tab-panel">
+          <div class="tab-summary" id="bt-bn-summary"></div>
+
+          <!-- FAB -->
+          <button class="md-fab" onclick="openSheet('bn-sheet')" title="הוסף בונוס" aria-label="הוסף בונוס">＋</button>
+
+          <!-- Bottom Sheet -->
+          <div class="md-sheet-overlay" id="bn-sheet" style="display:none">
+            <div class="md-sheet">
+              <div class="md-sheet-handle"></div>
+              <div class="md-sheet-title">הוסף בונוס צ'יפים</div>
+              <div class="form-group">
+                <label>שחקן</label>
+                <div style="display:flex;align-items:flex-start;gap:8px">
+                  <div class="player-ac-wrap" id="bn-player-wrap" style="flex:1">
+                    <input type="text" class="player-ac-input" placeholder="חפש שחקן..." autocomplete="off">
+                    <input type="hidden" id="bn-player">
+                    <ul class="player-ac-list"></ul>
+                  </div>
+                  <button type="button" class="md-icon-btn quick-add-player-btn" onclick="openQuickAddPlayer('bn')" title="הוסף שחקן חדש">➕</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>כמות צ'יפים</label>
+                <input type="number" id="bn-chips" inputmode="decimal" placeholder="0" min="0">
+              </div>
+              <div class="form-group">
+                <label>הערה</label>
+                <input type="text" id="bn-note" placeholder="הערה חופשית...">
+              </div>
+              <button class="btn btn-primary" onclick="addBonus()">הוסף רשומה</button>
+              <button class="md-sheet-close" onclick="closeSheet('bn-sheet')">ביטול</button>
+            </div>
+          </div>
+
+          <!-- Card list -->
+          <div class="md-list" id="bn-table-body"><div class="md-list-empty" data-loading role="status">טוען רשומות…</div></div>
+        </div>
+
+        <!-- Tab: Referrals -->
+        <div id="bt-referrals" class="tab-panel">
+          <div class="tab-summary" id="bt-ref-summary"></div>
+
+          <!-- FAB -->
+          <button class="md-fab" onclick="openSheet('ref-sheet')" title="הוסף חבר מביא חבר" aria-label="הוסף חבר מביא חבר">＋</button>
+
+          <!-- Bottom Sheet -->
+          <div class="md-sheet-overlay" id="ref-sheet" style="display:none">
+            <div class="md-sheet">
+              <div class="md-sheet-handle"></div>
+              <div class="md-sheet-title">חבר מביא חבר</div>
+              <div class="form-group">
+                <label>שחקן מביא</label>
+                <div style="display:flex;align-items:flex-start;gap:8px">
+                  <div class="player-ac-wrap" id="ref-from-wrap" style="flex:1">
+                    <input type="text" class="player-ac-input" placeholder="חפש שחקן..." autocomplete="off">
+                    <input type="hidden" id="ref-from">
+                    <ul class="player-ac-list"></ul>
+                  </div>
+                  <button type="button" class="md-icon-btn quick-add-player-btn quick-add-player-btn--labeled" onclick="openQuickAddPlayer('ref-from')" title="הוסף שחקן חדש">➕ שחקן חדש</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>שחקן מובא</label>
+                <div style="display:flex;align-items:flex-start;gap:8px">
+                  <div class="player-ac-wrap" id="ref-to-wrap" style="flex:1">
+                    <input type="text" class="player-ac-input" placeholder="חפש שחקן..." autocomplete="off">
+                    <input type="hidden" id="ref-to">
+                    <ul class="player-ac-list"></ul>
+                  </div>
+                  <button type="button" class="md-icon-btn quick-add-player-btn quick-add-player-btn--labeled" onclick="openQuickAddPlayer('ref-to')" title="הוסף שחקן חדש">➕ שחקן חדש</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>סכום (צ'יפים)</label>
+                <input type="number" id="ref-chips" inputmode="decimal" placeholder="0" min="0">
+              </div>
+              <button class="btn btn-primary" onclick="addReferral()">הוסף רשומה</button>
+              <button class="md-sheet-close" onclick="closeSheet('ref-sheet')">ביטול</button>
+            </div>
+          </div>
+
+          <!-- Card list -->
+          <div class="md-list" id="ref-table-body"><div class="md-list-empty" data-loading role="status">טוען רשומות…</div></div>
+        </div>
+
+        <!-- Tab: Withdrawals -->
+        <div id="bt-withdrawals-tab" class="tab-panel">
+          <div class="tab-summary" id="bt-wd-summary"></div>
+
+          <!-- FAB -->
+          <button class="md-fab" onclick="openSheet('wd-sheet')" title="הוסף משיכה" aria-label="הוסף משיכה">＋</button>
+
+          <!-- Bottom Sheet -->
+          <div class="md-sheet-overlay" id="wd-sheet" style="display:none">
+            <div class="md-sheet">
+              <div class="md-sheet-handle"></div>
+              <div class="md-sheet-title">הוסף משיכת שחקן</div>
+              <div class="form-group">
+                <label>שחקן</label>
+                <div style="display:flex;align-items:flex-start;gap:8px">
+                  <div class="player-ac-wrap" id="wd-player-wrap" style="flex:1">
+                    <input type="text" class="player-ac-input" placeholder="חפש שחקן..." autocomplete="off">
+                    <input type="hidden" id="wd-player">
+                    <ul class="player-ac-list"></ul>
+                  </div>
+                  <button type="button" class="md-icon-btn quick-add-player-btn" onclick="openQuickAddPlayer('wd')" title="הוסף שחקן חדש">➕</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>תאריך</label>
+                <input type="date" id="wd-date">
+              </div>
+              <div class="form-group">
+                <label>כמות צ'יפים</label>
+                <input type="number" id="wd-chips" inputmode="decimal" placeholder="0" min="0">
+              </div>
+              <button class="btn btn-primary" onclick="addWithdrawal()">הוסף רשומה</button>
+              <button class="md-sheet-close" onclick="closeSheet('wd-sheet')">ביטול</button>
+            </div>
+          </div>
+
+          <!-- Card list -->
+          <div class="md-list" id="wd-table-body"><div class="md-list-empty" data-loading role="status">טוען רשומות…</div></div>
+        </div>
+
+        <!-- Tab: Expenses -->
+        <div id="bt-expenses" class="tab-panel">
+          <div class="tab-summary" id="bt-exp-summary"></div>
+          <div id="se-section"></div>
+
+          <!-- FAB -->
+          <button class="md-fab" onclick="openSheet('exp-sheet')" title="הוסף הוצאה" aria-label="הוסף הוצאה">＋</button>
+
+          <!-- Bottom Sheet -->
+          <div class="md-sheet-overlay" id="exp-sheet" style="display:none">
+            <div class="md-sheet">
+              <div class="md-sheet-handle"></div>
+              <div class="md-sheet-title">הוסף הוצאה</div>
+              <div class="form-group">
+                <label>תיאור</label>
+                <input type="text" id="exp-desc" placeholder="תיאור ההוצאה...">
+              </div>
+              <div class="form-group">
+                <label>סכום (₪)</label>
+                <input type="number" id="exp-amount" inputmode="decimal" placeholder="0" min="0" step="0.01">
+              </div>
+              <div class="form-group">
+                <label>מהות ההוצאה</label>
+                <select id="exp-category" onchange="toggleExpenseOther()">
+                  <option value="subscription">מנוי אפליקציה</option>
+                  <option value="event">אירוע</option>
+                  <option value="other">אחר</option>
+                </select>
+              </div>
+              <div class="form-group" id="exp-other-wrap" style="display:none">
+                <label>פירוט "אחר"</label>
+                <input type="text" id="exp-other-desc" placeholder="פרט...">
+              </div>
+              <button class="btn btn-primary" onclick="addExpense()">הוסף הוצאה</button>
+              <button class="md-sheet-close" onclick="closeSheet('exp-sheet')">ביטול</button>
+            </div>
+          </div>
+
+          <!-- Card list -->
+          <div class="md-list" id="exp-table-body"><div class="md-list-empty" data-loading role="status">טוען רשומות…</div></div>
+        </div>
+
+        <!-- Blue Table Summary (fixed bottom) -->
+        <div class="summary-bar" id="bt-summary-bar" style="margin-top:32px">
+          <div class="summary-item">
+            <span class="summary-label">סה"כ הוצאות (₪)</span>
+            <span class="summary-value" id="bt-total-ils">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">סה"כ משיכות (₪)</span>
+            <span class="summary-value negative-color" id="bt-total-withdrawals">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">סה"כ הוצאות כלליות (₪)</span>
+            <span class="summary-value negative-color" id="bt-exp-total">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Add-Player modal (shared across tn/bn/wd sheets) -->
+      <div id="quick-player-overlay" class="md-sheet-overlay" style="display:none" onclick="closeQuickAddPlayer()">
+        <div class="md-sheet" onclick="event.stopPropagation()">
+          <div class="md-sheet-handle"></div>
+          <div class="md-sheet-title">הוסף שחקן חדש</div>
+          <div class="form-group">
+            <label>שם</label>
+            <input type="text" id="qap-name" placeholder="שם מלא">
+          </div>
+          <div class="form-group">
+            <label>כינוי (אופציונלי)</label>
+            <input type="text" id="qap-nickname" placeholder="כינוי...">
+          </div>
+          <div class="form-group">
+            <label>% גנייה</label>
+            <input type="number" id="qap-rb" inputmode="decimal" placeholder="60" value="60" min="0" max="100">
+          </div>
+          <button class="btn btn-primary" onclick="saveQuickPlayer()">שמור שחקן</button>
+          <button class="md-sheet-close" onclick="closeQuickAddPlayer()">ביטול</button>
+        </div>
+      </div>
+
+      <!-- Rakeback Reminder popup -->
+      <div id="rct-reminder-overlay" class="rct-reminder-overlay" style="display:none" onclick="closeRakebackReminder()">
+        <div class="rct-reminder-card" onclick="event.stopPropagation()">
+          <div class="rct-reminder-icon">⏰</div>
+          <div class="rct-reminder-title">תזכורת החזר גנייה</div>
+          <div class="rct-reminder-subtitle">היום יש להחזיר ל:</div>
+          <ul class="rct-reminder-list" id="rct-reminder-list"></ul>
+          <button class="rct-reminder-dismiss" onclick="closeRakebackReminder(true)">
+            ✓ &nbsp;הבנתי, אל תציג שוב היום
+          </button>
+          <button class="rct-reminder-later" onclick="closeRakebackReminder(false)">
+            אחר כך
+          </button>
+        </div>
+      </div>
+
+      <!-- Player Debt Due Reminder popup -->
+      <div id="pdd-reminder-overlay" class="rct-reminder-overlay" style="display:none" onclick="closeDebtDueReminder()">
+        <div class="rct-reminder-card" onclick="event.stopPropagation()">
+          <div class="rct-reminder-icon">📅</div>
+          <div class="rct-reminder-title">תזכורת סילוק חוב</div>
+          <div class="rct-reminder-subtitle">היום התחייבו להחזיר:</div>
+          <ul class="rct-reminder-list" id="pdd-reminder-list"></ul>
+          <button class="rct-reminder-dismiss" onclick="closeDebtDueReminder(true)">
+            ✓ &nbsp;הבנתי, אל תציג שוב היום
+          </button>
+          <button class="rct-reminder-later" onclick="closeDebtDueReminder(false)">
+            אחר כך
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 4: DEBTS ===== -->
+      <div id="page-debts" class="page">
+        <div class="page-header">
+          <h1>ניהול חובות</h1>
+          <p>עדכון חובות עידו ומאור לקופה</p>
+        </div>
+
+        <button class="btn btn-secondary" style="margin-bottom:20px" onclick="openDebtLog()">📜 10 פעולות אחרונות</button>
+
+        <div class="debt-grid">
+          <!-- Ido -->
+          <div class="debt-block">
+            <h3>⚖️ חוב עידו</h3>
+            <div class="debt-amount">
+              <span class="debt-currency">₪</span><span id="debt-ido-display">—</span>
+            </div>
+            <div class="manual-input">
+              <input type="number" id="debt-ido-manual" placeholder="סכום..." step="0.01" min="0" inputmode="decimal">
+              <button class="btn btn-success btn-sm" onclick="manualDebt('ido',1)">+</button>
+              <button class="btn btn-danger btn-sm" onclick="manualDebt('ido',-1)">−</button>
+              <button type="button" class="md-icon-btn debt-clear-btn" onclick="confirmClearPartnerDebt('ido')" title="סילוק מלא" aria-label="סילוק מלא">✕</button>
+            </div>
+          </div>
+
+          <!-- Maor -->
+          <div class="debt-block">
+            <h3>⚖️ חוב מאור</h3>
+            <div class="debt-amount">
+              <span class="debt-currency">₪</span><span id="debt-maor-display">—</span>
+            </div>
+            <div class="manual-input">
+              <input type="number" id="debt-maor-manual" placeholder="סכום..." step="0.01" min="0" inputmode="decimal">
+              <button class="btn btn-success btn-sm" onclick="manualDebt('maor',1)">+</button>
+              <button class="btn btn-danger btn-sm" onclick="manualDebt('maor',-1)">−</button>
+              <button type="button" class="md-icon-btn debt-clear-btn" onclick="confirmClearPartnerDebt('maor')" title="סילוק מלא" aria-label="סילוק מלא">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAB for other player debt -->
+        <button class="md-fab" onclick="openSheet('debt-sheet')" title="עדכן חוב שחקן" aria-label="עדכן חוב שחקן">＋</button>
+
+        <!-- Bottom Sheet for other player debt -->
+        <div class="md-sheet-overlay" id="debt-sheet" style="display:none">
+          <div class="md-sheet">
+            <div class="md-sheet-handle"></div>
+            <div class="md-sheet-title">עדכן חוב שחקן</div>
+            <div class="form-group">
+              <label>שחקן</label>
+              <div style="display:flex;align-items:flex-start;gap:8px">
+                <div class="player-ac-wrap" id="pd-player-wrap" style="flex:1">
+                  <input type="text" class="player-ac-input" placeholder="חפש שחקן..." autocomplete="off">
+                  <input type="hidden" id="pd-player">
+                  <ul class="player-ac-list"></ul>
+                </div>
+                <button type="button" class="md-icon-btn quick-add-player-btn quick-add-player-btn--labeled" onclick="openQuickAddPlayer('pd')" title="הוסף שחקן חדש">➕ שחקן חדש</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>סכום (₪)</label>
+              <input type="number" id="pd-player-amount" inputmode="decimal" placeholder="0" min="0" step="0.01">
+            </div>
+            <div class="pdebt-sheet-actions">
+              <button type="button" class="btn btn-success" onclick="sheetCofferPlayerDebt('add')">➕ הוסף לחוב</button>
+              <button type="button" class="btn btn-danger" onclick="sheetCofferPlayerDebt('subtract')">➖ הפחת מחוב</button>
+            </div>
+            <button class="md-sheet-close" onclick="closeSheet('debt-sheet')">ביטול</button>
+          </div>
+        </div>
+
+        <!-- Bottom Sheet for player debt settlement date + note -->
+        <div class="md-sheet-overlay" id="pdebt-meta-sheet" style="display:none">
+          <div class="md-sheet">
+            <div class="md-sheet-handle"></div>
+            <div class="md-sheet-title" id="pdm-title">תאריך סילוק והערה</div>
+            <div class="md-list-subtitle" id="pdm-player-name" style="margin-bottom:8px"></div>
+            <div class="md-list-subtitle" id="pdm-status" hidden style="margin-bottom:16px"></div>
+            <div class="form-group">
+              <label>תאריך שהשחקן הבטיח לסגור (רשות)</label>
+              <input type="date" id="pdm-date">
+            </div>
+            <div class="form-group">
+              <label>הערה (רשות)</label>
+              <input type="text" id="pdm-note" placeholder="למשל: מחכה למשכורת...">
+            </div>
+            <div class="pdebt-sheet-actions">
+              <button type="button" class="btn btn-primary" onclick="savePlayerDebtMeta()">שמור</button>
+              <button type="button" class="btn btn-secondary" id="pdm-skip" style="display:none" onclick="closeSheet('pdebt-meta-sheet')">שמור ללא הערה</button>
+            </div>
+            <button type="button" class="md-sheet-close" id="pdm-close" onclick="closeSheet('pdebt-meta-sheet')">ביטול</button>
+          </div>
+        </div>
+
+        <div class="md-list coffer-debts-list" id="other-debts-grid" style="margin-top:20px"></div>
+      </div>
+
+      <!-- ===== PAGE: PLAYER DEBTS ===== -->
+      <div id="page-player-debts" class="page">
+        <div class="page-header">
+          <h1>חובות <span class="letter-emph">ל</span>שחקנים</h1>
+          <p>סכומים שהמועדון חייב לשחקנים</p>
+        </div>
+
+        <button type="button" class="btn btn-secondary pdebt-history-btn" onclick="openPlayerDebtLog()">📜 10 פעולות אחרונות</button>
+
+        <div class="md-list" id="player-debts-list">
+          <div class="md-list-empty" data-loading role="status">טוען חובות…</div>
+        </div>
+
+        <button type="button" class="md-fab" onclick="openSheet('player-debt-sheet')" title="עדכן חוב שחקן" aria-label="עדכן חוב שחקן">＋</button>
+
+        <div class="md-sheet-overlay" id="player-debt-sheet" style="display:none">
+          <div class="md-sheet">
+            <div class="md-sheet-handle"></div>
+            <div class="md-sheet-title">עדכן חוב שחקן</div>
+            <div class="form-group">
+              <label>שחקן</label>
+              <div style="display:flex;align-items:flex-start;gap:8px">
+                <div class="player-ac-wrap" id="npd-player-wrap" style="flex:1">
+                  <input type="text" class="player-ac-input" placeholder="חפש שחקן..." autocomplete="off">
+                  <input type="hidden" id="npd-player">
+                  <ul class="player-ac-list"></ul>
+                </div>
+                <button type="button" class="md-icon-btn quick-add-player-btn quick-add-player-btn--labeled" onclick="openQuickAddPlayer('npd')" title="הוסף שחקן חדש">➕ שחקן חדש</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>סכום (₪)</label>
+              <input type="number" id="npd-player-amount" inputmode="decimal" placeholder="0" min="0" step="0.01">
+            </div>
+            <div class="pdebt-sheet-actions">
+              <button type="button" class="btn btn-success" onclick="sheetNewPlayerDebt('add')">➕ הוסף לחוב</button>
+              <button type="button" class="btn btn-danger" onclick="sheetNewPlayerDebt('subtract')">➖ הפחת מחוב</button>
+            </div>
+            <button type="button" class="md-sheet-close" onclick="closeSheet('player-debt-sheet')">ביטול</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 5: HISTORY ===== -->
+      <div id="page-history" class="page">
+        <div class="page-header">
+          <h1>היסטוריה וגרפים</h1>
+          <p>נתוני תקופות קודמות</p>
+        </div>
+
+        <div class="card" style="margin-bottom:24px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div class="card-title" style="margin-bottom:0">📋 טבלת היסטוריה</div>
+            <button id="history-toggle-btn" onclick="(function(){var b=document.getElementById('history-table-body');var btn=document.getElementById('history-toggle-btn');var hidden=b.style.display==='none';b.style.display=hidden?'':'none';btn.textContent=hidden?'הסתר ▲':'הצג ▼';})()" style="background:rgba(46,204,125,0.15);border:1px solid rgba(46,204,125,0.35);color:var(--accent);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font)">הצג ▼</button>
+          </div>
+          <div class="md-list" id="history-table-body" style="display:none">
+            <div class="md-list-empty" data-loading role="status">טוען היסטוריה…</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:24px">
+          <div class="chart-header">
+            <div class="card-title" style="margin-bottom:0">📈 גרף רווח לאורך זמן</div>
+            <div class="chart-controls">
+              <!-- Chart type toggle -->
+              <div class="chart-toggle-group">
+                <button class="chart-toggle-btn active" id="chart-mode-person" onclick="setChartMode('person')">רווח לאחד</button>
+                <button class="chart-toggle-btn" id="chart-mode-total" onclick="setChartMode('total')">רווח כולל</button>
+              </div>
+              <!-- Month filter -->
+              <div class="chart-toggle-group">
+                <button class="chart-toggle-btn" id="chart-filter-3" onclick="setChartFilter(3)">3M</button>
+                <button class="chart-toggle-btn" id="chart-filter-6" onclick="setChartFilter(6)">6M</button>
+                <button class="chart-toggle-btn" id="chart-filter-12" onclick="setChartFilter(12)">12M</button>
+                <button class="chart-toggle-btn active" id="chart-filter-all" onclick="setChartFilter(null)">הכל</button>
+              </div>
+              <!-- Calendar year filter (populated dynamically) -->
+              <div class="chart-toggle-group" id="chart-year-group"></div>
+            </div>
+          </div>
+          <!-- Cumulative sum -->
+          <div class="chart-summary">
+            סכום מצטבר בתקופה: <strong id="chart-cumulative">—</strong>
+          </div>
+        
+  <div class="chart-container">
+            <canvas id="profit-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Export to Excel -->
+        <div class="card" style="text-align:center">
+          <div class="card-title" style="margin-bottom:14px">📥 ייצוא נתונים</div>
+          <p style="color:var(--text-secondary);font-size:13px;line-height:1.7;margin-bottom:18px">
+            הורדת קובץ אקסל הכולל סיכום של כל התקופות + פירוט מלא (החזרי גנייה, טורנירים, בונוסים, משיכות והוצאות).
+          </p>
+          <button class="btn btn-success" onclick="exportHistoryToExcel()">📥 הורד היסטוריה לאקסל</button>
+        </div>
+
+      </div>
+      <!-- ===== PAGE 6: PLAYERS ===== -->
+      <div id="page-players" class="page">
+        <div class="page-header">
+          <h1>👥 ניהול שחקנים</h1>
+          <p>הוספה, עריכה ומחיקה של שחקני המועדון</p>
+        </div>
+
+        <!-- PLAYERS LIST -->
+        <div class="card">
+          <div class="players-list-toolbar">
+            <div class="players-list-title">
+              <span class="card-title" style="margin:0">👥 רשימת שחקנים</span>
+              <span class="players-count-badge" id="players-count">—</span>
+            </div>
+            <div class="players-list-actions">
+              <div class="player-ac-wrap players-search-wrap">
+                <input type="text" id="players-search" class="player-ac-input"
+                       placeholder="חפש שחקן..." autocomplete="off" oninput="filterPlayersList()">
+              </div>
+              <button class="btn-add-player" onclick="openAddPlayerModal()" title="הוסף שחקן חדש" aria-label="הוסף שחקן חדש">➕</button>
+            </div>
+          </div>
+
+          <!-- Desktop table -->
+          <div class="table-container players-desktop">
+            <table>
+              <thead>
+                <tr>
+                  <th>שם מלא</th>
+                  <th>כינוי</th>
+                  <th>% החזר גנייה</th>
+                  <th>משיכה מועדפת</th>
+                  <th>תאריך הוספה</th>
+                  <th>פעולות</th>
+                </tr>
+              </thead>
+              <tbody id="players-table-body">
+                <tr><td colspan="6" class="empty-state" role="status">טוען שחקנים…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile cards -->
+          <div class="players-mobile" id="players-cards-body"><div class="md-list-empty" data-loading role="status">טוען שחקנים…</div></div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 7: SETTLEMENT ===== -->
+      <div id="page-settlement" class="page">
+        <div class="page-header">
+          <h1>🔄 התקזזות</h1>
+          <p>חישוב העברות לסגירת תקופה</p>
+        </div>
+
+        <!-- Podium: profit on top, teams below -->
+        <div class="settlement-podium">
+          <div class="card settlement-profit-card">
+            <div class="settlement-profit-label">💰 רווח לכל שותף</div>
+            <div class="settlement-profit-val" id="st-profit-each">₪0</div>
+          </div>
+          <div class="settlement-podium-teams">
+            <button type="button" class="card settlement-team-card settlement-team-maor" onclick="openSettlementTeam('maor')">
+              <div class="settlement-team-title">Team מאור</div>
+              <div class="settlement-team-big" id="st-total-maor">₪0</div>
+              <div class="settlement-team-tap">לחיצה לפירוט ▸</div>
+            </button>
+            <button type="button" class="card settlement-team-card settlement-team-ido" onclick="openSettlementTeam('ido')">
+              <div class="settlement-team-title">Team עידו</div>
+              <div class="settlement-team-big" id="st-total-ido">₪0</div>
+              <div class="settlement-team-tap">לחיצה לפירוט ▸</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Team breakdown sheet -->
+        <div id="st-team-overlay" class="md-sheet-overlay" style="display:none" onclick="closeSheet('st-team-overlay')">
+          <div class="md-sheet dash-detail-sheet" onclick="event.stopPropagation()">
+            <div class="md-sheet-handle"></div>
+            <div class="md-sheet-title" id="st-team-title">פירוט</div>
+            <div id="st-team-body" class="md-list"></div>
+            <button type="button" class="md-sheet-close" onclick="closeSheet('st-team-overlay')">סגור</button>
+          </div>
+        </div>
+
+        <!-- Transfer result -->
+        <div class="card settlement-result-card" id="settlement-result">
+          <div class="settlement-result-label" id="st-result-label">מחשב...</div>
+          <div class="settlement-result-amount" id="st-result-amount"></div>
+          <div class="settlement-result-sub" id="st-result-sub"></div>
+        </div>
+
+        <!-- Actions -->
+        <div class="settlement-actions">
+          <button class="btn btn-secondary" onclick="goBack()">← חזור</button>
+          <button class="btn btn-danger close-period-btn" onclick="confirmClosePeriod()">⚠️ אשר וסגור תקופה</button>
+        </div>
+      </div>
+
+      <!-- Independent event module; markup owned by event-expenses.js. -->
+      <div id="page-event-expenses" class="page"></div>
+
+    </main>
+
+    <!-- Detail sheet (משותף לכל מסכי הניהול - בקרה ובקרה-תרחישים) -->
+    <div id="dash-detail-overlay" class="md-sheet-overlay" style="display:none" onclick="closeDashDetail()">
+      <div class="md-sheet dash-detail-sheet" onclick="event.stopPropagation()">
+        <div class="md-sheet-handle"></div>
+        <div class="pd-detail-head" id="pd-detail-head" hidden>
+          <span class="pd-detail-icon" id="pd-detail-icon" aria-hidden="true"></span>
+          <span class="pd-detail-titles">
+            <span class="pd-detail-title" id="pd-detail-title"></span>
+            <span class="pd-detail-sub" id="pd-detail-sub"></span>
+          </span>
+          <button type="button" class="pd-detail-x" onclick="closeDashDetail()" aria-label="סגירה">✕</button>
+        </div>
+        <div class="pd-detail-hero" id="pd-detail-hero" hidden>
+          <span class="pd-detail-hero-label" id="pd-detail-hero-label"></span>
+          <span class="pd-detail-hero-value" id="pd-detail-hero-value"></span>
+        </div>
+        <div class="md-sheet-title" id="dash-detail-title">פירוט</div>
+        <button type="button" class="dash-detail-back" id="dash-detail-back" hidden onclick="dashDetailBack()">&#8592; חזרה</button>
+        <div id="dash-detail-body" class="md-list"></div>
+        <button type="button" class="md-sheet-close" onclick="closeDashDetail()">סגור</button>
+      </div>
+    </div>
+  </div><!-- end #app -->
+
+  <!-- CONFIRM DIALOG -->
+  <div id="confirm-overlay" class="confirm-overlay" style="display:none">
+    <div class="confirm-dialog">
+      <h3 id="confirm-title">⚠️ אישור פעולה</h3>
+      <p id="confirm-msg"></p>
+      <div class="confirm-buttons">
+        <button id="confirm-ok" class="btn btn-danger">אשר</button>
+        <button class="btn btn-secondary" onclick="closeConfirm()">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERIOD DETAIL MODAL -->
+  <div id="period-detail-overlay" class="confirm-overlay" style="display:none" onclick="closePeriodDetail(event)">
+    <div class="detail-modal" onclick="event.stopPropagation()">
+      <div class="detail-modal-header">
+        <h3 id="pd-title">פרטי תקופה</h3>
+        <button class="detail-modal-close" onclick="closePeriodDetail()" aria-label="סגור">✕</button>
+      </div>
+      <div class="detail-modal-body" id="pd-body">
+      </div>
+    </div>
+  </div>
+
+  <!-- DEBT LOG MODAL -->
+  <div id="debt-log-overlay" class="confirm-overlay" style="display:none" onclick="closeDebtLog(event)">
+    <div class="detail-modal" onclick="event.stopPropagation()">
+      <div class="detail-modal-header">
+        <h3>📜 10 פעולות אחרונות — חובות</h3>
+        <button class="detail-modal-close" onclick="closeDebtLog()" aria-label="סגור">✕</button>
+      </div>
+      <div class="chart-toggle-group" id="debt-log-filter" style="margin:0 20px 12px">
+        <button class="chart-toggle-btn active" data-person="all"     onclick="setDebtLogFilter(null)">הכל</button>
+        <button class="chart-toggle-btn"        data-person="ido"     onclick="setDebtLogFilter('ido')">עידו</button>
+        <button class="chart-toggle-btn"        data-person="maor"    onclick="setDebtLogFilter('maor')">מאור</button>
+        <button class="chart-toggle-btn"        data-person="players" onclick="setDebtLogFilter('players')">שחקנים</button>
+      </div>
+      <div class="detail-modal-body" id="debt-log-body">
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER DEBT LOG MODAL -->
+  <div id="player-debt-log-overlay" class="confirm-overlay" style="display:none" onclick="closePlayerDebtLog(event)">
+    <div class="detail-modal" onclick="event.stopPropagation()">
+      <div class="detail-modal-header">
+        <h3>📜 10 פעולות אחרונות — חובות לשחקנים</h3>
+        <button type="button" class="detail-modal-close" onclick="closePlayerDebtLog()" aria-label="סגור">✕</button>
+      </div>
+      <div class="detail-modal-body" id="player-debt-log-body">
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER STATS SHEET -->
+  <div id="player-stats-overlay" class="md-sheet-overlay" style="display:none" onclick="closePlayerStats()">
+    <div class="md-sheet ps-sheet" onclick="event.stopPropagation()">
+      <div class="md-sheet-handle"></div>
+      <div class="md-sheet-title" id="ps-title">סטטיסטיקות שחקן</div>
+      <div id="ps-body"></div>
+      <button class="md-sheet-close" onclick="closePlayerStats()">סגור</button>
+    </div>
+  </div>
+
+
+      <!-- PAGE: ישיבות -->
+      <div id="page-meetings" class="page">
+        <div class="page-header">
+          <h1>ישיבות</h1>
+          <p>משימות ונושאים לשיחה בין השותפים</p>
+        </div>
+        <div id="mt-schema-warn" hidden style="background:#fff3e0;border:1px solid #ffb74d;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.5;color:#5d4037;">
+          ⚠️ כדי להשתמש בישיבות נדרשת הרצת SQL חד-פעמית (נשלח אליך).
+        </div>
+        <div class="fm-tabs" id="mt-tabs">
+          <button type="button" class="fm-tab active" id="mt-tab-tasks" onclick="mtSwitch('tasks')">משימות</button>
+          <button type="button" class="fm-tab" id="mt-tab-topics" onclick="mtSwitch('topics')">נושאים לשיחה</button>
+        </div>
+        <div class="mt-add-row">
+          <input type="text" id="mt-new-text" class="mt-input" placeholder="כתוב כאן..." autocomplete="off"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();mtAdd();}">
+          <button type="button" class="btn btn-primary mt-add-btn" id="mt-add-btn" onclick="mtAdd()">הוסף</button>
+        </div>
+        <div id="mt-list"></div>
+      </div>
+
+      <div id="mt-send-overlay" class="mt-overlay" hidden>
+        <div class="mt-popup">
+          <div class="mt-popup-title">שליחת משימה בוואטסאפ</div>
+          <div class="mt-popup-task" id="mt-popup-task"></div>
+          <div class="mt-popup-sub">אל מי לשלוח?</div>
+          <div class="mt-popup-btns">
+            <button type="button" class="btn btn-primary" onclick="mtSendTo('maor')">מאור</button>
+            <button type="button" class="btn btn-primary" onclick="mtSendTo('ido')">עידו</button>
+          </div>
+          <button type="button" class="mt-popup-cancel" onclick="mtCloseSend()">ביטול</button>
+        </div>
+      </div>
+</div><!-- end #management-section -->
+
+<!-- DATA LOADING OVERLAY (blocks taps until initial fetch finishes) -->
+<div id="data-loading-overlay" style="display:none" aria-live="polite" aria-busy="true">
+  <div class="data-loading-box">
+    <div class="data-loading-spinner" aria-hidden="true"></div>
+    <div class="data-loading-title">טוען נתונים</div>
+    <div class="data-loading-sub">רגע, מתחברים לקופה…</div>
+  </div>
+</div>
+
+<!-- AUTH OVERLAY (visible until a Google sign-in is confirmed — covers everything) -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <img src="icons/home/shulchan.png" alt="לוגו" class="auth-logo">
+    <div class="auth-title">השולחן החברי</div>
+    <div class="auth-subtitle" id="auth-subtitle">בודק התחברות…</div>
+    <button type="button" class="google-btn" id="google-signin-btn" onclick="signInWithGoogle()" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      <span>התחבר עם Google</span>
+    </button>
+    <div class="auth-error" id="auth-error" role="alert"></div>
+  </div>
+</div>
+
+<!-- TAB CONTROLLER — defined before app.js so functions are available globally -->
+<script>
+var _mgmtMounted = false;
+
+function switchTab(tab) {
+  if (!getCurrentUser()) return; // defined in app.js — null until Google sign-in completes
+  if (tab === 'contacts') {
+    showContactsSection();
+  } else if (tab === 'management') {
+    if (!_mgmtMounted) {
+      _mgmtMounted = true;
+      mountApp(); // defined in app.js — async, calls showManagementSection() internally
+    } else {
+      showManagementSection();
+    }
+  }
+}
+
+function showShulchanSection() {
+  document.getElementById('landing-screen').style.display = 'none';
+  document.getElementById('contacts-section').style.display = 'none';
+  document.getElementById('shulchan-section').style.display = 'block';
+  document.getElementById('management-section').style.display = 'none';
+}
+
+function showLandingScreen() {
+  // Inside the parent site's iframe: "ראשי" returns to the parent landing screen.
+  try {
+    if (window.parent && window.parent !== window && window.parent.showLandingScreen) {
+      window.parent.showLandingScreen();
+      return;
+    }
+  } catch (e) {}
+  document.getElementById('management-section').style.display = 'block';
+}
+
+function showContactsSection() {
+  document.getElementById('landing-screen').style.display = 'none';
+  document.getElementById('contacts-section').style.display = 'block';
+  document.getElementById('management-section').style.display = 'none';
+  document.getElementById('tab-contacts').classList.add('g-tab--active');
+  document.getElementById('tab-management').classList.remove('g-tab--active');
+}
+
+function showManagementSection() {
+  document.getElementById('landing-screen').style.display = 'none';
+  document.getElementById('contacts-section').style.display = 'none';
+  document.getElementById('management-section').style.display = 'block';
+  document.getElementById('tab-contacts').classList.remove('g-tab--active');
+  document.getElementById('tab-management').classList.add('g-tab--active');
+}
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js?v=20261001a"></script>
+<script src="shulchan.js?v=20261206-wd1"></script>
+<script src="shulchan-event-expenses.js?v=20261206-st1"></script>
+<dialog id="remain-info-dialog" aria-labelledby="remain-info-title" onclick="if(event.target===this)this.close()"><h2 id="remain-info-title">נזיל שיישאר בקופה</h2><p>אחוז גבוה יותר בסליידר משאיר יותר כסף בקופה ופחות לחלוקה לשותפים. אחוז נמוך יותר עושה להפך. זה חישוב בלבד, לא העברת כסף.</p><form method="dialog"><button type="submit">סגירה</button></form></dialog>
+<style>
+#remain-info-dialog{box-sizing:border-box;width:calc(100% - 32px);max-width:390px;max-height:85dvh;overflow:auto;margin:auto;padding:22px 20px 18px;border:1px solid rgba(155,151,200,.3);border-radius:20px;background:#161b25;color:#e8e9f0;font-family:Heebo,sans-serif;text-align:right;box-shadow:0 16px 48px rgba(0,0,0,.35)}
+#remain-info-dialog::backdrop{background:rgba(5,8,15,.72)}
+#remain-info-dialog h2{font-size:18px;margin:0 0 16px;color:#eeedf7}
+#remain-info-dialog p{font-size:13px;line-height:1.65;margin:0 0 14px}
+#remain-info-dialog form{margin:18px 0 0}
+#remain-info-dialog button{display:block;width:100%;border:1px solid rgba(139,124,255,.45);border-radius:10px;background:rgba(46,204,125,.15);color:#eeedf7;padding:10px;font:500 14px Heebo,sans-serif;cursor:pointer}
+</style>
+</body>
+</html>

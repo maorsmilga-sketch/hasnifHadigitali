@@ -345,6 +345,7 @@ async function loadInitialData() {
 // ============================================================
 // navState: 'home' | 'page' | 'blue-grid' | 'blue-tab'
 let navState = 'home';
+let _blueTabFromHome = false; // משיכות opened from the home grid: back returns home
 let blueTabLoaded = false;
 
 function _setBackBtn(visible) {
@@ -389,8 +390,9 @@ function openBlueGrid() {
   }
 }
 
-function openBlueTab(tab) {
+function openBlueTab(tab, fromHome) {
   navState = 'blue-tab';
+  _blueTabFromHome = !!fromHome;
   _hideAll();
   document.getElementById('page-blue-table')?.classList.add('active');
   // Hide all tab panels then show the chosen one
@@ -410,7 +412,10 @@ function openBlueTab(tab) {
 
 function goBack() {
   if (document.getElementById('page-event-expenses')?.classList.contains('active')) { window.EventExpenses?.back(); return; }
-  if (navState === 'blue-tab') { openBlueGrid(); return; }
+  if (navState === 'blue-tab') {
+    if (_blueTabFromHome) { _blueTabFromHome = false; showHome(); return; }
+    openBlueGrid(); return;
+  }
   showHome();
 }
 
