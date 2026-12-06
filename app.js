@@ -552,6 +552,7 @@ function switchFundsTab(which) {
 // PAGE 1 — DASHBOARD
 // ============================================================
 async function loadDashboard() {
+  probeFundsDetailColumn();
   // Refresh current_period from DB
   try {
     const rows = await dbGet('current_period', '?id=eq.1');
@@ -3657,6 +3658,24 @@ function openPeriodDetail(r) {
     (r.detail_referrals || []).map(x => [x.referring, x.referred, fmt(x.chips)])
   );
 
+  // הזנת כספים (funds_detail) — פירוט מלא של כל השדות כפי שהיו בסגירה
+  const fundsHtml = (() => {
+    const fd = r.funds_detail;
+    if (!fd) return '<p class="pd-empty">פירוט הזנת כספים לא נשמר בתקופה זו</p>';
+    const rows = FUNDS_ILS_FIELDS
+      .filter(([k]) => fd[k] != null)
+      .map(([k, label]) => [label, `₪${fmt(n(fd[k]))}`]);
+    if (fd.bit_other_amount != null)
+      rows.push([fd.bit_other_name || 'ביט אחר', `₪${fmt(n(fd.bit_other_amount))}`]);
+    if (fd.counter != null)
+      rows.push(['קאונטר', `${fmt(n(fd.counter))} צ' = ₪${fmt(chipsToIls(n(fd.counter), _hRatio))}`]);
+    if (fd.badbeat != null)
+      rows.push(['BadBeat', `${fmt(n(fd.badbeat))} צ' = ₪${fmt(chipsToIls(n(fd.badbeat), _hRatio))}`]);
+    if (fd.rake_app != null)
+      rows.push(['Total Rake (App)', `₪${fmt(n(fd.rake_app))}`]);
+    return miniTable(['שדה','סכום'], rows);
+  })();
+
   // General expenses
   const expHtml = miniTable(
     ['תיאור','מהות','סכום (₪)'],
@@ -3666,6 +3685,7 @@ function openPeriodDetail(r) {
   body.innerHTML =
     summaryHtml +
     ((counterHtml || badBeatHtml) ? `<div class="pd-section">${counterHtml}${badBeatHtml}</div>` : '') +
+    section('💰','הזנת כספים',      fundsHtml) +
     scnHtml +
     section('💳','משיכות',         wdHtml)  +
     section('💸','החזר גנייה',     rbHtml)  +
@@ -4122,6 +4142,26 @@ async function deletePlayer(id) {
 // ============================================================
 // CLOSE PERIOD
 // ============================================================
+
+// פרטי הזנת כספים שנשמרים בסגירה (funds_detail בהיסטוריה)
+let fundsDetailReady = false; // true after probing that history has the funds_detail column
+async function probeFundsDetailColumn() {
+  try { await dbGet('history', '?select=funds_detail&limit=1'); fundsDetailReady = true; }
+  catch (e) { fundsDetailReady = false; }
+}
+const FUNDS_ILS_FIELDS = [
+  ['bit_maor','ביט מאור'],['bit_ido','ביט עידו'],['bit_ravit','ביט רוית'],['bit_dorin','ביט דורין'],
+  ['paybox_maor','פייבוקס מאור'],['paybox_ido','פייבוקס עידו'],
+  ['cashcash_maor','מזומן מאור'],['cashcash_ido','מזומן עידו'],
+  ['bank_maor','בנק מאור'],['bank_ido','בנק עידו'],['bank_leumi','בנק לאומי'],
+  ['pocket_maor','כיס פרטי מאור'],['pocket_ido','כיס פרטי עידו'],
+  ['pocket_ravit','כיס פרטי רוית'],['pocket_dorin','כיס פרטי דורין']
+];
+function fundsEntriesTotal(fd) {
+  let s = n(fd.bit_other_amount);
+  for (const [k] of FUNDS_ILS_FIELDS) s += n(fd[k]);
+  return s;
+}
 // ברירת מחדל לתאריך פתיחת תקופה: שני ימי חמישי אחורה, בלי לספור את יום הסגירה עצמו
 function defaultPeriodStart() {
   const d = new Date();
@@ -4225,6 +4265,21 @@ async function closePeriod(periodStart) {
     const totalGeneralExpenses = sumField(exp, 'amount_ils');
 
     const cp     = currentPeriod;
+    // צילום מלא של שדות הזנת כספים לפני האיפוס (נשמר כ-funds_detail בשורת ההיסטוריה)
+    const fundsDetail = {
+      bit_maor: n(cp.bit_maor), bit_ido: n(cp.bit_ido), bit_ravit: n(cp.bit_ravit), bit_dorin: n(cp.bit_dorin),
+      paybox_maor: n(cp.paybox_maor), paybox_ido: n(cp.paybox_ido),
+      cashcash_maor: n(cp.cashcash_maor), cashcash_ido: n(cp.cashcash_ido),
+      counter: n(cp.counter), badbeat: n(cp.badbeat), rake_app: n(cp.rake_app),
+      bank_leumi: n(cp.bank_leumi),
+      ...(extraSchemaReady() ? {
+        bank_maor: n(cp.bank_maor), bank_ido: n(cp.bank_ido),
+        pocket_maor: n(cp.pocket_maor), pocket_ravit: n(cp.pocket_ravit),
+        pocket_ido: n(cp.pocket_ido), pocket_dorin: n(cp.pocket_dorin),
+        bit_other_amount: n(cp.bit_other_amount),
+        bit_other_name: cp.bit_other_name || '', bit_other_team: cp.bit_other_team || ''
+      } : {})
+    };
     // הרווח שנשמר בהיסטוריה = הרווח המוצג כרגע (מחושב לפי הסליידרים, או ערך ידני)
     const profitTotal = calcPeriodFigures(cp).profit;
     const profitHalf  = profitTotal / 2;
@@ -4251,6 +4306,8 @@ async function closePeriod(periodStart) {
       detail_referrals:      detailReferrals,
       detail_withdrawals:    detailWithdrawals,
       detail_expenses:       detailExpenses,
+      // נשלח רק אם העמודה קיימת ב-DB (אחרת ה-RPC דוחה את הסגירה)
+      ...(fundsDetailReady ? { funds_detail: fundsDetail } : {}),
       chips_per_shekel:      CHIPS_PER_SHEKEL,
       rake_app:              n(cp.rake_app),
       ...(extraSchemaReady() ? {
