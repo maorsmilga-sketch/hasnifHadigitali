@@ -62,10 +62,10 @@ window.EventExpenses = (() => {
     if(!ready)return '<div class="ev-panel ev-empty">לא ניתן לטעון אירועים. נדרשת התחברות והקמת האחסון החד־פעמית.<button class="ev-button" onclick="EventExpenses.open()">נסה שוב</button></div>';
     const shown=events.filter(e=>!!e.archived===archive);
     return `<div class="ev-switch"><button class="${!archive?'active':''}" onclick="EventExpenses.filter(false)">פעילים</button><button class="${archive?'active':''}" onclick="EventExpenses.filter(true)">ארכיון</button></div>
-      <section class="ev-panel"><h2>אירוע חדש</h2><form id="ev-create" onsubmit="event.preventDefault();EventExpenses.create()">
+      ${!archive ? `<section class="ev-panel"><h2>אירוע חדש</h2><form id="ev-create" onsubmit="event.preventDefault();EventExpenses.create()">
       <label>שם האירוע<input id="ev-new-name" maxlength="160" placeholder="למשל: ערב חברים" required></label>
       <div class="ev-two"><label>תאריך האירוע<input id="ev-new-date" type="date" required></label><label>מיקום<input id="ev-new-location" maxlength="300" placeholder="מיקום האירוע"></label></div>
-      <button class="ev-button primary" data-ev-action type="submit">＋ צור אירוע</button></form></section>
+      <button class="ev-button primary" data-ev-action type="submit">＋ צור אירוע</button></form></section>` : ''}
       <div class="ev-section-title">${archive?'אירועים בארכיון':'האירועים הפעילים'} <span>${shown.length}</span></div>
       <div class="ev-event-list">${shown.map(e=>`<button class="ev-event-card" style="${eventAccent(e)}" onclick="EventExpenses.select('${e.id}')"><span class="ev-event-symbol">◈</span><span><strong>${esc(e.name)}</strong><small>${esc(fmtDate(e.event_date))}${e.location?' · '+esc(e.location):''}</small></span><span aria-hidden="true">‹</span></button>`).join('')||'<div class="ev-panel ev-empty">אין אירועים ברשימה הזו</div>'}</div>`;
   }
