@@ -176,6 +176,10 @@ function resetSignedInState() {
   currentUserKey  = null;
   currentPeriod   = null;
   players         = [];
+  blueTabLoaded = false;
+  withdrawalsTodayOnly = false;
+  withdrawalRows = null;
+  renderWithdrawalRows();
   window._mgmtMounted = false;
   hideDataLoading();
   document.getElementById('app').style.display = 'none';
@@ -347,6 +351,8 @@ async function loadInitialData() {
 let navState = 'home';
 let _blueTabFromHome = false; // משיכות opened from the home grid: back returns home
 let blueTabLoaded = false;
+let withdrawalsTodayOnly = false;
+let withdrawalRows = null;
 
 function _setBackBtn(visible) {
   const btn = document.getElementById('back-btn');
@@ -402,6 +408,8 @@ function openBlueTab(tab, fromHome) {
   document.getElementById('bt-' + tab)?.classList.add('active');
   // Withdrawals can open directly from Home, without visiting the expenses grid.
   ensureBlueTableLoaded();
+  if (tab === 'withdrawals-tab') renderWithdrawalRows();
+  else document.getElementById('bt-period-totals-label').hidden = true;
   // For rakeback: show the records sub-panel by default; hide commitments
   if (tab === 'rakeback') {
     const rec = document.getElementById('rb-sub-records');
@@ -500,6 +508,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   const active = document.querySelector('.page.active');
   if (active && active.id === 'page-debts') loadDebts();
+  if (active?.id === 'page-blue-table' && document.getElementById('bt-withdrawals-tab')?.classList.contains('active')) {
+    renderWithdrawalRows();
+  }
 });
 
 // Compatibility shim — existing in-page buttons call navigate()
@@ -2045,26 +2056,53 @@ async function addReferral() {
 }
 
 // — Withdrawals —
-async function loadWithdrawalsTable() {
-  try {
-    const data = await dbGet('withdrawals', '?order=created_at.desc&select=*,players(name,nickname)');
-    const tbody = document.getElementById('wd-table-body');
-    if (!data || !data.length) {
-      tbody.innerHTML = '<div class="md-list-empty">אין רשומות בתקופה הנוכחית</div>';
-      setText('bt-wd-summary', '');
-      return;
-    }
-    tbody.innerHTML = data.map(r => `
+function toggleWithdrawalsToday() {
+  withdrawalsTodayOnly = !withdrawalsTodayOnly;
+  renderWithdrawalRows();
+}
+
+function withdrawalDate(row) {
+  return row.withdrawal_date || israelDateFromTimestamp(row.created_at);
+}
+
+function renderWithdrawalRows() {
+  const button = document.getElementById('wd-today-filter');
+  button.setAttribute('aria-pressed', String(withdrawalsTodayOnly));
+  document.getElementById('bt-period-totals-label').hidden = !withdrawalsTodayOnly || !document.getElementById('bt-withdrawals-tab').classList.contains('active');
+  const tbody = document.getElementById('wd-table-body');
+  if (withdrawalRows === null) {
+    tbody.innerHTML = '<div class="md-list-empty" data-loading role="status">טוען רשומות…</div>';
+    setText('bt-wd-summary', '');
+    return;
+  }
+  const date = today();
+  const rows = withdrawalsTodayOnly
+    ? withdrawalRows.filter(r => withdrawalDate(r) === date)
+    : withdrawalRows;
+  const totalChips = rows.reduce((s, r) => s + n(r.chips_amount), 0);
+  const prefix = withdrawalsTodayOnly ? 'סה"כ היום' : 'סה"כ';
+  setText('bt-wd-summary', rows.length || withdrawalsTodayOnly ? `${prefix}: ₪${fmt(chipsToIls(totalChips))} | ${fmt(totalChips)} צ'` : '');
+  if (!rows.length) {
+    tbody.innerHTML = withdrawalsTodayOnly
+      ? '<div class="md-list-empty">אין משיכות היום</div>'
+      : '<div class="md-list-empty">אין רשומות בתקופה הנוכחית</div>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
       <div class="md-list-item">
         <div class="md-list-content">
           <div class="md-list-title">${playerLabel(r.players?.name, r.players?.nickname)}</div>
-          <div class="md-list-subtitle">${r.withdrawal_date ? fmtDate(r.withdrawal_date) : fmtDate(r.created_at)} · ${fmt(r.chips_amount)} צ'</div>
+          <div class="md-list-subtitle">${fmtDate(withdrawalDate(r))} · ${fmt(r.chips_amount)} צ'</div>
         </div>
         <div class="md-list-trailing positive-color">₪${fmt(chipsToIls(r.chips_amount))}</div>
         <button class="md-icon-btn" onclick="deleteRecord('withdrawals','${r.id}','loadWithdrawalsTable')" title="מחק">🗑️</button>
       </div>`).join('');
-    const totalChips = data.reduce((s, r) => s + n(r.chips_amount), 0);
-    setText('bt-wd-summary', `סה"כ: ₪${fmt(chipsToIls(totalChips))} | ${fmt(totalChips)} צ'`);
+}
+
+async function loadWithdrawalsTable() {
+  try {
+    withdrawalRows = (await dbGet('withdrawals', '?order=created_at.desc&select=*,players(name,nickname)')) || [];
+    renderWithdrawalRows();
   } catch (e) {
     showNotif('שגיאה בטעינת משיכות: ' + e.message, 'error');
   }
@@ -2226,7 +2264,6 @@ async function refreshBTSummary() {
     upd('bt-tn-summary',  `סה"כ: ${fmt(sumTn)} צ' | ₪${fmt(chipsToIls(sumTn))}`);
     upd('bt-bn-summary',  `סה"כ: ${fmt(sumBn)} צ' | ₪${fmt(chipsToIls(sumBn))}`);
     upd('bt-ref-summary', `סה"כ: ${fmt(sumRef)} צ' | ₪${fmt(chipsToIls(sumRef))}`);
-    upd('bt-wd-summary',  `סה"כ: ₪${fmt(chipsToIls(sumWdChips))} | ${fmt(sumWdChips)} צ'`);
     upd('bt-exp-summary', `סה"כ: ₪${fmt(sumExp)}`);
     setText('bt-exp-total', '₪' + fmt(sumExp));
 
@@ -2661,7 +2698,7 @@ async function openDashBTDetail(type, fromExpenses = false) {
         <div class="md-list-item">
           <div class="md-list-content">
             <div class="md-list-title">${playerLabel(r.players?.name, r.players?.nickname)}</div>
-            <div class="md-list-subtitle">${r.withdrawal_date ? fmtDate(r.withdrawal_date) : fmtDate(r.created_at)} · ${fmt(r.chips_amount)} צ'</div>
+            <div class="md-list-subtitle">${fmtDate(withdrawalDate(r))} · ${fmt(r.chips_amount)} צ'</div>
           </div>
           <div class="md-list-trailing positive-color">₪${fmt(chipsToIls(r.chips_amount))}</div>
         </div>`).join('');
