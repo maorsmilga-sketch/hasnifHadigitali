@@ -388,11 +388,13 @@ function openBlueGrid() {
   document.getElementById('blue-grid').hidden = false;
   _setBackBtn(true);
   window.scrollTo({ top: 0 });
-  // Initialise blue table data once (forms, autocomplete, counter)
-  if (!blueTabLoaded) {
-    blueTabLoaded = true;
-    loadPageData('blue-table');
-  }
+  ensureBlueTableLoaded();
+}
+
+function ensureBlueTableLoaded() {
+  if (blueTabLoaded) return;
+  blueTabLoaded = true;
+  loadPageData('blue-table');
 }
 
 function openBlueTab(tab, fromHome) {
@@ -403,6 +405,8 @@ function openBlueTab(tab, fromHome) {
   // Hide all tab panels then show the chosen one
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('bt-' + tab)?.classList.add('active');
+  // Withdrawals can open directly from Home, without visiting the expenses grid.
+  ensureBlueTableLoaded();
   // For rakeback: show the records sub-panel by default; hide commitments
   if (tab === 'rakeback') {
     const rec = document.getElementById('rb-sub-records');
@@ -2048,7 +2052,7 @@ async function addReferral() {
 // — Withdrawals —
 async function loadWithdrawalsTable() {
   try {
-    const data = await dbGet('withdrawals', '?order=created_at.desc&select=*,players(name,nickname)');
+    const data = await dbGet('withdrawals', '?order=created_at.desc&select=*,players:st_players(name,nickname)');
     const tbody = document.getElementById('wd-table-body');
     if (!data || !data.length) {
       tbody.innerHTML = '<div class="md-list-empty">אין רשומות בתקופה הנוכחית</div>';
