@@ -11,6 +11,7 @@ const PlayerRankings = (() => {
   const liveMetrics = metrics.filter(metric => metric.table);
   const debtStart = Date.parse('2026-11-01T00:00:00+02:00');
   let selectedMetric = 'bonuses';
+  let selectedPlayer = null;
   const num = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 2 });
   const byName = new Intl.Collator('he');
   const TOP = 3;
@@ -141,7 +142,17 @@ const PlayerRankings = (() => {
         return { ...row, rank };
       })];
     }));
-    return { lists, unassigned, incompleteHistory, debtHasHistory, debtUnavailable: !debtSource };
+    const searchable = new Map();
+    for (const p of roster) {
+      if (ownerIds.has(p.id)) continue;
+      const person = identified(p);
+      if (person) searchable.set(person.key, person);
+    }
+    for (const rows of Object.values(lists)) {
+      for (const row of rows) if (!searchable.has(row.key)) searchable.set(row.key, row);
+    }
+    const players = [...searchable.values()].sort((a, b) => byName.compare(a.name, b.name));
+    return { lists, players, unassigned, incompleteHistory, debtHasHistory, debtUnavailable: !debtSource };
   }
 
   async function readDebt(get, scope) {
@@ -183,7 +194,7 @@ const PlayerRankings = (() => {
     return metric.count ? num.format(value) : `₪${num.format(value)}`;
   }
 
-  function renderMetric(metric, rows, state) {
+  function renderMetric(metric, rows, state, leaderTotal = rows[0]?.total) {
     const card = el('section', 'prank-card');
     const header = el('div', 'prank-card-head');
     const title = el('div');
@@ -201,7 +212,7 @@ const PlayerRankings = (() => {
       return card;
     }
     if (!rows.length) {
-      card.append(el('p', 'prank-empty', 'אין רשומות לטווח שנבחר'));
+      card.append(el('p', 'prank-empty', selectedPlayer ? 'אין לשחקן רשומות בדירוג הזה בטווח שנבחר' : 'אין רשומות לטווח שנבחר'));
       return card;
     }
     if (metric.debt) card.append(el('p', 'prank-debt-note', 'לפי היתרה היום ויומן החובות הזמין, לא לפני 1.11.2026'));
@@ -221,7 +232,7 @@ const PlayerRankings = (() => {
       if (row.secondary) who.append(el('bdi', 'prank-alias', row.secondary));
       const bar = el('span', 'prank-bar');
       const fill = el('span');
-      fill.style.width = `${row.total / rows[0].total * 100}%`;
+      fill.style.width = `${row.total / leaderTotal * 100}%`;
       bar.setAttribute('aria-hidden', 'true');
       bar.append(fill);
       who.append(bar);
@@ -246,22 +257,105 @@ const PlayerRankings = (() => {
     return card;
   }
 
+  function renderPlayerSearch(state, onPick) {
+    const picker = el('div', 'prank-player-picker');
+    if (selectedPlayer) {
+      const summary = el('span', 'prank-player-summary');
+      summary.append(el('span', 'prank-player-caption', 'מציג נתונים של'), el('bdi', 'prank-player-selected', selectedPlayer.name));
+      const clear = el('button', 'prank-player-clear', 'לכל השחקנים');
+      clear.type = 'button';
+      clear.addEventListener('click', () => onPick(null));
+      picker.append(summary, clear);
+      return picker;
+    }
+
+    const wrap = el('div', 'prank-player-field');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('d', 'M16.5 16.5 21 21 M18.5 11.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0');
+    svg.append(path);
+    const input = el('input');
+    input.type = 'search';
+    input.id = 'prank-player-input';
+    input.placeholder = 'חיפוש שחקן לפי שם או כינוי';
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', input.placeholder);
+    input.setAttribute('aria-controls', 'prank-player-matches');
+    const matches = el('div', 'prank-player-matches');
+    matches.id = 'prank-player-matches';
+    matches.hidden = true;
+    wrap.append(svg, input);
+    picker.append(wrap, matches);
+    function refresh() {
+      const query = labelKey(input.value);
+      const hits = query ? state.players.filter(p => labelKey(p.name).includes(query) ||
+        (p.key.startsWith('id:') && labelKey(p.secondary).includes(query))) : [];
+      matches.replaceChildren();
+      matches.hidden = !query;
+      if (!query) return;
+      if (!hits.length) {
+        const empty = el('p', '', 'לא נמצאו שחקנים');
+        empty.setAttribute('role', 'status');
+        matches.append(empty);
+      }
+      for (const p of hits) {
+        const button = el('button', 'prank-player-option');
+        button.type = 'button';
+        button.append(el('bdi', '', p.name));
+        if (p.secondary) button.append(el('bdi', 'prank-alias', p.secondary));
+        button.addEventListener('click', () => onPick(p));
+        matches.append(button);
+      }
+    }
+    input.addEventListener('input', refresh);
+    input.addEventListener('focus', refresh);
+    picker.addEventListener('focusout', event => {
+      if (!picker.contains(event.relatedTarget)) matches.hidden = true;
+    });
+    picker.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        input.focus();
+        matches.hidden = true;
+      } else if (!matches.hidden && event.key === 'Enter' && event.target === input && matches.querySelectorAll('button').length === 1) {
+        event.preventDefault();
+        matches.querySelector('button').click();
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (matches.hidden) refresh();
+        const choices = [...matches.querySelectorAll('button')];
+        if (!choices.length) return;
+        event.preventDefault();
+        const from = choices.indexOf(event.target);
+        if (from === -1) choices[event.key === 'ArrowDown' ? 0 : choices.length - 1].focus();
+        else if (event.key === 'ArrowDown') choices[Math.min(from + 1, choices.length - 1)].focus();
+        else if (from === 0) input.focus();
+        else choices[from - 1].focus();
+      }
+    });
+    return picker;
+  }
+
   function renderBoard(state, scope) {
     const board = el('div', 'prank-board');
     const grid = el('div', 'prank-grid');
     grid.setAttribute('role', 'group');
-    grid.setAttribute('aria-label', 'בחר דירוג');
+    grid.setAttribute('aria-label', selectedPlayer ? `נתוני ${selectedPlayer.name}` : 'בחר דירוג');
     const detail = el('div', 'prank-detail');
     detail.id = 'prank-detail';
     detail.setAttribute('aria-live', 'polite');
     const buttons = [];
+    const shownRows = metric => selectedPlayer
+      ? state.lists[metric.key].filter(row => row.key === selectedPlayer.key)
+      : state.lists[metric.key];
     function showDetail(metric) {
       selectedMetric = metric.key;
       for (const [key, button] of buttons) button.setAttribute('aria-pressed', String(key === metric.key));
-      detail.replaceChildren(renderMetric(metric, state.lists[metric.key], state));
+      detail.replaceChildren(renderMetric(metric, shownRows(metric), state, state.lists[metric.key][0]?.total));
     }
     for (const metric of metrics) {
-      const rows = state.lists[metric.key];
+      const rows = shownRows(metric);
       const top = rows[0];
       const tie = top && rows[1]?.rank === 1;
       const missing = metric.debt && state.debtUnavailable;
@@ -275,7 +369,10 @@ const PlayerRankings = (() => {
       head.append(icon, el('span', '', metric.label));
       const value = el('bdi', 'prank-tile-number', top ? formattedValue(metric, top.total) : '–');
       value.dir = 'ltr';
-      const winner = el('bdi', 'prank-tile-winner', missing ? 'טעינת היומן נכשלה' : tie ? 'מקום ראשון משותף' : top?.name ?? 'אין נתונים');
+      const caption = missing ? 'טעינת היומן נכשלה' : selectedPlayer
+        ? (top ? `מקום ${top.rank} בדירוג` : 'אין רשומות בטווח')
+        : tie ? 'מקום ראשון משותף' : top?.name ?? 'אין נתונים';
+      const winner = el('bdi', 'prank-tile-winner', caption);
       tile.append(head, value, winner);
       tile.addEventListener('click', () => showDetail(metric));
       buttons.push([metric.key, tile]);
@@ -291,12 +388,18 @@ const PlayerRankings = (() => {
     return board;
   }
 
-  async function show(scope = 'all') {
+  async function show(scope) {
+    if (scope == null) {
+      selectedPlayer = null;
+      scope = 'all';
+    }
     const panel = document.getElementById('page-player-rankings');
     if (!panel || (scope !== 'all' && scope !== 'current')) return;
     const sequence = ++request;
     activeScope = scope;
     const content = panel.querySelector('#prank-results');
+    const search = panel.querySelector('#prank-player-search');
+    search.replaceChildren();
     const note = panel.querySelector('#prank-source-note');
     for (const filter of panel.querySelectorAll('[data-prank-scope]')) {
       filter.setAttribute('aria-pressed', String(filter.dataset.prankScope === scope));
@@ -309,7 +412,16 @@ const PlayerRankings = (() => {
     try {
       const state = await load(dbGet, scope);
       if (sequence !== request) return;
-      content.replaceChildren(renderBoard(state, scope));
+      if (selectedPlayer) selectedPlayer = state.players.find(p => p.key === selectedPlayer.key) || selectedPlayer;
+      function draw() {
+        search.replaceChildren(renderPlayerSearch(state, player => {
+          selectedPlayer = player;
+          draw();
+          search.querySelector(player ? 'button' : 'input').focus({ preventScroll: true });
+        }));
+        content.replaceChildren(renderBoard(state, scope));
+      }
+      draw();
     } catch {
       if (sequence !== request) return;
       const error = el('div', 'prank-state');
@@ -329,6 +441,8 @@ const PlayerRankings = (() => {
     request++;
     activeScope = 'all';
     selectedMetric = 'bonuses';
+    selectedPlayer = null;
+    document.getElementById('prank-player-search')?.replaceChildren();
     document.getElementById('prank-results')?.replaceChildren();
   }
 

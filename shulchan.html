@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="shulchan-management.css?v=20261206-st1">
 <link rel="stylesheet" href="shulchan-event-expenses.css?v=20261206-st1">
 <link rel="stylesheet" href="landing.css?v=20261206-shulchan">
-<link rel="stylesheet" href="player-rankings.css?v=20261225-rankings1">
+<link rel="stylesheet" href="player-rankings.css?v=20261225-rankings3">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
 /* ===== נזיל נוסף + פודיום התקזזות (עיצוב זהה לקיים) ===== */
@@ -1410,6 +1410,7 @@ button.settlement-team-card { appearance:none; -webkit-appearance:none; font-fam
           <img class="prank-icon" src="icons/home/graphs.png" alt="">
           <div><h1 id="prank-title">דשבורד שחקנים</h1><p class="prank-app-label">השולחן החברי</p></div>
         </div>
+        <div id="prank-player-search"></div>
         <div class="prank-filters" role="group" aria-label="טווח זמן">
           <button type="button" data-prank-scope="all" aria-pressed="true" onclick="PlayerRankings.show('all')">הכל</button>
           <button type="button" data-prank-scope="current" aria-pressed="false" onclick="PlayerRankings.show('current')">תקופה נוכחית</button>
@@ -1679,7 +1680,7 @@ function showManagementSection() {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js?v=20261001a"></script>
 <script src="shulchan.js?v=20261225-rankings1"></script>
-<script src="player-rankings.js?v=20261225-rankings2"></script>
+<script src="player-rankings.js?v=20261225-rankings3"></script>
 <script src="shulchan-event-expenses.js?v=20261206-st1"></script>
 <dialog id="remain-info-dialog" aria-labelledby="remain-info-title" onclick="if(event.target===this)this.close()"><h2 id="remain-info-title">נזיל שיישאר בקופה</h2><p>אחוז גבוה יותר בסליידר משאיר יותר כסף בקופה ופחות לחלוקה לשותפים. אחוז נמוך יותר עושה להפך. זה חישוב בלבד, לא העברת כסף.</p><form method="dialog"><button type="submit">סגירה</button></form></dialog>
 <style>

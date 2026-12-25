@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="management.css?v=20261202-calm-expenses">
 <link rel="stylesheet" href="event-expenses.css?v=20261123c">
 <link rel="stylesheet" href="landing.css?v=20261206-shulchan">
-<link rel="stylesheet" href="player-rankings.css?v=20261225-rankings1">
+<link rel="stylesheet" href="player-rankings.css?v=20261225-rankings3">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
 /* ===== נזיל נוסף + פודיום התקזזות (עיצוב זהה לקיים) ===== */
@@ -1415,6 +1415,7 @@ button.settlement-team-card { appearance:none; -webkit-appearance:none; font-fam
           <img class="prank-icon" src="icons/home/graphs.png" alt="">
           <div><h1 id="prank-title">דשבורד שחקנים</h1><p class="prank-app-label">הסניף הדיגיטלי</p></div>
         </div>
+        <div id="prank-player-search"></div>
         <div class="prank-filters" role="group" aria-label="טווח זמן">
           <button type="button" data-prank-scope="all" aria-pressed="true" onclick="PlayerRankings.show('all')">הכל</button>
           <button type="button" data-prank-scope="current" aria-pressed="false" onclick="PlayerRankings.show('current')">תקופה נוכחית</button>
@@ -1692,7 +1693,7 @@ function showManagementSection() {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js?v=20261001a"></script>
 <script src="app.js?v=20261225-rankings1"></script>
-<script src="player-rankings.js?v=20261225-rankings2"></script>
+<script src="player-rankings.js?v=20261225-rankings3"></script>
 <script src="event-expenses.js?v=20261124a"></script>
 <script>
 if ('serviceWorker' in navigator) {
