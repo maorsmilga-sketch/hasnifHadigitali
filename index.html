@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="management.css?v=20261202-calm-expenses">
 <link rel="stylesheet" href="event-expenses.css?v=20261123c">
 <link rel="stylesheet" href="landing.css?v=20261206-shulchan">
+<link rel="stylesheet" href="player-rankings.css?v=20261225-rankings1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
 /* ===== נזיל נוסף + פודיום התקזזות (עיצוב זהה לקיים) ===== */
@@ -150,7 +151,7 @@ button.settlement-team-card { appearance:none; -webkit-appearance:none; font-fam
       </div>
       <div class="topbar-user">
         <span class="user-badge" id="user-badge">—</span>
-        <button class="btn-logout-top" onclick="doLogout()" title="התנתק" aria-label="התנתק">🚪</button>
+        <button class="btn-logout-top" onclick="doLogout()" title="התנתק" aria-label="התנתק"><span class="prank-logout-original">🚪</span><svg class="prank-logout-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </header>
 
@@ -1363,6 +1364,12 @@ button.settlement-team-card { appearance:none; -webkit-appearance:none; font-fam
           <p>הוספה, עריכה ומחיקה של שחקני המועדון</p>
         </div>
 
+        <button class="prank-entry" type="button" onclick="openPage('player-rankings')">
+          <img class="prank-icon" src="icons/home/graphs.png" alt="">
+          <span>דשבורד שחקנים</span>
+          <svg class="prank-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
         <!-- PLAYERS LIST -->
         <div class="card">
           <div class="players-list-toolbar">
@@ -1402,6 +1409,19 @@ button.settlement-team-card { appearance:none; -webkit-appearance:none; font-fam
           <div class="players-mobile" id="players-cards-body"><div class="md-list-empty" data-loading role="status">טוען שחקנים…</div></div>
         </div>
       </div>
+
+      <section id="page-player-rankings" class="page" aria-labelledby="prank-title">
+        <div class="page-header">
+          <img class="prank-icon" src="icons/home/graphs.png" alt="">
+          <div><h1 id="prank-title">דשבורד שחקנים</h1><p class="prank-app-label">הסניף הדיגיטלי</p></div>
+        </div>
+        <div class="prank-filters" role="group" aria-label="טווח זמן">
+          <button type="button" data-prank-scope="all" aria-pressed="true" onclick="PlayerRankings.show('all')">הכל</button>
+          <button type="button" data-prank-scope="current" aria-pressed="false" onclick="PlayerRankings.show('current')">תקופה נוכחית</button>
+        </div>
+        <p class="prank-source" id="prank-source-note" aria-live="polite"></p>
+        <div id="prank-results"></div>
+      </section>
 
       <!-- ===== PAGE 7: SETTLEMENT ===== -->
       <div id="page-settlement" class="page">
@@ -1671,7 +1691,8 @@ function showManagementSection() {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js?v=20261001a"></script>
-<script src="app.js?v=20261210-wd3"></script>
+<script src="app.js?v=20261225-rankings1"></script>
+<script src="player-rankings.js?v=20261225-rankings1"></script>
 <script src="event-expenses.js?v=20261124a"></script>
 <script>
 if ('serviceWorker' in navigator) {

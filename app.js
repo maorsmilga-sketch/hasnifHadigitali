@@ -172,6 +172,7 @@ async function doLogout() {
 }
 
 function resetSignedInState() {
+  PlayerRankings.reset();
   window.EventExpenses?.reset();
   currentUserKey  = null;
   currentPeriod   = null;
@@ -423,6 +424,7 @@ function openBlueTab(tab, fromHome) {
 }
 
 function goBack() {
+  if (document.getElementById('page-player-rankings')?.classList.contains('active')) { openPage('players'); return; }
   if (document.getElementById('page-event-expenses')?.classList.contains('active')) { window.EventExpenses?.back(); return; }
   if (navState === 'blue-tab') {
     if (_blueTabFromHome) { _blueTabFromHome = false; showHome(); return; }
@@ -530,6 +532,7 @@ async function loadPageData(page) {
       case 'player-debts':  await loadPlayerDebts();  break;
       case 'history':       await loadHistory();      break;
       case 'players':     await loadPlayers();      break;
+      case 'player-rankings': await PlayerRankings.show(); break;
       case 'settlement':  loadSettlementPage();     break;
       case 'meetings':    await loadMeetings();     break;
       case 'event-expenses': await window.EventExpenses.open(); break;
