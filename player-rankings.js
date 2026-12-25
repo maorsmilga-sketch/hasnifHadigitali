@@ -39,6 +39,7 @@ const PlayerRankings = (() => {
   function aggregate(roster, live, archive, liveRatio, legacyRatio, debtSource = null, isOwner = () => false) {
     const tally = Object.fromEntries(metrics.map(({ key }) => [key, new Map()]));
     const ids = new Map(roster.map(p => [p.id, p]));
+    const ownerIds = new Set(roster.filter(isOwner).map(p => p.id));
     const labels = new Map();
     const invalidLabels = new Set(['', '—', '–', '-']);
     for (const p of roster) {
@@ -80,6 +81,7 @@ const PlayerRankings = (() => {
     }
     for (const metric of liveMetrics) {
       for (const row of live[metric.key] || []) {
+        if (ownerIds.has(row.player_id)) continue;
         const raw = amount(row[metric.live]);
         const chips = amount(row.chips_amount);
         const value = metric.key === 'withdrawals' ? raw ?? (chips == null ? null : chips / liveRatio) : raw == null ? null : raw / liveRatio;
@@ -96,6 +98,10 @@ const PlayerRankings = (() => {
         }
         for (const row of records) {
           if (!row || typeof row !== 'object') { unassigned++; continue; }
+          // Keep partners in the alias lookup, but never count their archived records.
+          const label = labelKey(row.player);
+          const matches = labels.get(label);
+          if (isOwner({ name: label }) || (matches && [...matches].some(id => ownerIds.has(id)))) continue;
           const chips = metric.chips ? amount(row[metric.chips]) : null;
           const value = amount(row[metric.ils]) ?? (chips == null ? null : chips / ratio);
           collect(metric, archived(row), value);
@@ -109,7 +115,7 @@ const PlayerRankings = (() => {
         const ts = Date.parse(row.created_at);
         if (!Number.isFinite(ts) || ts < debtSource.since || (debtSource.after != null && ts <= debtSource.after)) continue;
         const p = ids.get(row.player_id);
-        if (p && !isOwner(p)) {
+        if (p && !ownerIds.has(p.id)) {
           debtHasHistory = true;
           const balance = Math.max(amount(row.old_balance) ?? 0, amount(row.new_balance) ?? 0);
           peaks.set(p.id, Math.max(peaks.get(p.id) ?? 0, balance));
@@ -117,7 +123,7 @@ const PlayerRankings = (() => {
       }
       for (const p of roster) {
         const person = identified(p);
-        if (!person || isOwner(p)) continue;
+        if (!person || ownerIds.has(p.id)) continue;
         const peak = Math.max(amount(p.debt) ?? 0, peaks.get(p.id) ?? 0);
         add(tally.debt, person, peak);
       }
